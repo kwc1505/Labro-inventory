@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>래브로 재고관리 시스템</title>
+<meta name="description" content="래브로 재고관리 시스템 — 실시간 재고 추적, 바코드 스캔, 거래처 관리, 분석 리포트">
+<meta name="theme-color" content="#6c8cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="래브로 재고">
+<meta property="og:title" content="래브로 재고관리 시스템">
+<meta property="og:description" content="실시간 재고 추적, 바코드 스캔, 거래처 관리">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236c8cff'/><text x='50' y='65' text-anchor='middle' font-size='60'>📦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--card:#ffffff;--card-hover:#f1f5f9;
+  --border:#e2e8f0;--border-light:#cbd5e1;
+  --text:#1e293b;--text-dim:#475569;--text-muted:#94a3b8;
+  --accent:#6c8cff;--accent-dim:rgba(108,140,255,.12);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.10);
+  --green:#10b981;--green-dim:rgba(16,185,129,.10);
+  --amber:#f59e0b;--amber-dim:rgba(245,158,11,.10);
+  --purple:#8b5cf6;--purple-dim:rgba(139,92,246,.12);
+  --orange:#f97316;
+  --font:'Noto Sans KR','Pretendard',-apple-system,sans-serif;
+  --mono:'JetBrains Mono','SF Mono',monospace;
+  --sidebar-w:224px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-family:var(--font);outline:none;-webkit-appearance:none}
+.app{display:flex;height:100vh;height:100dvh}
+
+/* Sidebar */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;z-index:100;transition:transform .25s ease}
+.sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo-wrap{display:flex;align-items:center;gap:10px}
+.sidebar-logo-img{width:36px;height:36px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);flex-shrink:0;overflow:hidden}
+.sidebar-logo-text h1{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.2}
+.sidebar-logo-text p{font-size:10px;color:var(--text-muted);margin-top:2px;font-family:var(--mono);letter-spacing:.5px}
+.sidebar nav{flex:1;padding:12px 10px;overflow:auto}
+.nav-section-label{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:1px;padding:10px 14px 6px;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;margin-bottom:2px;border-radius:8px;background:transparent;color:var(--text-dim);font-size:13.5px;font-weight:400;transition:all .15s}
+.nav-btn:hover{background:var(--card);color:var(--text)}
+.nav-btn.active{background:var(--accent-dim);color:var(--accent);font-weight:600}
+.nav-btn .icon{font-size:15px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;font-family:var(--mono)}
+.sidebar-bottom{padding:0 10px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.sidebar-action{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--text-dim);font-size:13px;margin-bottom:6px;transition:all .15s}
+.sidebar-action:hover{background:var(--card);color:var(--text)}
+.sidebar-action.admin-btn{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.sidebar-action.admin-btn:hover{background:var(--accent);color:#fff}
+.sidebar-action.logout-btn{border-color:var(--red-dim);color:var(--red)}
+.sidebar-action.logout-btn:hover{background:var(--red-dim)}
+
+/* Admin badge */
+.admin-badge-bar{display:flex;align-items:center;gap:6px;padding:7px 14px;margin:0 10px 8px;border-radius:7px;font-size:11px;font-weight:600;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(108,140,255,.2)}
+
+/* DB Status Bar */
+.db-bar{display:flex;align-items:center;gap:6px;padding:8px 14px;margin:0 10px 8px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s}
+.db-bar.local{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.db-bar.online{background:var(--green-dim);color:var(--green);border:1px solid rgba(52,211,153,.2)}
+.db-bar.error{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,92,108,.2)}
+.db-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.db-bar.local .db-dot{background:var(--amber)}
+.db-bar.online .db-dot{background:var(--green);animation:pulse 2s infinite}
+.db-bar.error .db-dot{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Mobile */
+.mobile-header{display:none;position:sticky;top:0;z-index:90;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;align-items:center;gap:12px}
+.mobile-header h1{font-size:16px;font-weight:700;flex:1;color:var(--text)}
+.hamburger{background:transparent;color:var(--text);font-size:22px;padding:6px;line-height:1}
+.mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+
+/* Main */
+.main{flex:1;overflow:auto;padding:28px 32px;-webkit-overflow-scrolling:touch}
+.main-inner{padding:0}
+.page-title{font-size:22px;font-weight:700;margin-bottom:24px;letter-spacing:-.3px}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}
+.page-header h1{font-size:22px;font-weight:700;margin:0;white-space:nowrap}
+
+/* Cards */
+.card{background:var(--card);border-radius:12px;padding:20px;border:1px solid var(--border)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card .label{font-size:12px;color:var(--text-dim);margin-bottom:8px}
+.stat-card .value{font-size:24px;font-weight:700;font-family:var(--mono);word-break:break-all}
+.stat-card .unit{font-size:12px;font-weight:400;margin-left:3px;color:var(--text-dim)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+
+/* Table */
+.table-wrap{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead tr{background:var(--surface)}
+th{text-align:left;padding:10px 12px;font-size:12px;color:var(--text-muted);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:hover{background:var(--card-hover)}
+tbody tr:last-child td{border-bottom:none}
+.mono{font-family:var(--mono)}.fw600{font-weight:600}.fw500{font-weight:500}
+.dim{color:var(--text-dim)}.muted{color:var(--text-muted)}
+.fs12{font-size:12px}.fs13{font-size:13px}.fs11{font-size:11px}
+
+/* Tags */
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;display:inline-block;white-space:nowrap}
+.tag-green{background:var(--green-dim);color:var(--green)}
+.tag-red{background:var(--red-dim);color:var(--red)}
+.tag-amber{background:var(--amber-dim);color:var(--amber)}
+.tag-blue{background:var(--accent-dim);color:var(--accent)}
+.tag-purple{background:var(--purple-dim);color:var(--purple)}
+.tag-orange{background:rgba(249,115,22,.12);color:#f97316}
+.tag-forecast{background:rgba(245,158,11,.15);color:#d97706;border:1px dashed #d97706}
+
+/* Buttons */
+.btn-primary{background:var(--accent);color:#fff;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{background:var(--border);cursor:default;opacity:1}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:8px;padding:10px 18px;font-size:13px;transition:all .15s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;border:1px solid var(--red-dim);color:var(--red);border-radius:8px;padding:10px 18px;font-size:13px;transition:all .15s}
+.btn-danger:hover{background:var(--red-dim)}
+.btn-sm{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn-icon{background:transparent;color:var(--text-muted);font-size:14px;padding:5px 7px;border-radius:6px;transition:all .12s}
+.btn-icon:hover{background:var(--card-hover);color:var(--text-dim)}
+.btn-icon-danger{background:transparent;color:var(--red);font-size:14px;padding:5px 7px;border-radius:6px;transition:all .12s;opacity:.6}
+.btn-icon-danger:hover{background:var(--red-dim);opacity:1}
+
+/* Forms */
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;color:var(--text-dim);display:block;margin-bottom:5px}
+.form-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:14px;transition:border-color .15s}
+.form-input:focus{border-color:var(--accent)}
+.form-row{display:grid;gap:12px}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.modal-footer-danger{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--border)}
+.inline-form{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:20px;margin-bottom:20px}
+
+/* Filters */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:7px 14px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:13px;font-weight:500;white-space:nowrap;transition:all .15s}
+.filter-btn:hover{border-color:var(--border-light);color:var(--text)}
+.filter-btn.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
+.search-input{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;width:100%;max-width:260px;transition:border-color .15s}
+.search-input:focus{border-color:var(--accent)}
+
+/* Alert */
+.alert-box{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:20px;margin-bottom:20px}
+.alert-title{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--amber)}
+.alert-item{display:flex;align-items:center;padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.alert-item:last-child{margin-bottom:0}
+.alert-dot{width:8px;height:8px;border-radius:4px;flex-shrink:0}
+.alert-info{flex:1;min-width:0}
+.alert-info .name{font-weight:500;font-size:13px}
+.alert-info .detail{color:var(--text-dim);font-size:12px;display:block;margin-top:2px}
+.section-header{padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600}
+.cat-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.cat-row:last-child{border:none}
+.cat-icon{font-size:20px;margin-right:12px;width:32px;text-align:center}
+.cat-info{flex:1;min-width:0}
+.cat-info .name{font-weight:500;font-size:13px}
+.cat-info .sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.short-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px}
+.short-row:last-child{border:none}
+.short-dot{width:6px;height:6px;border-radius:3px;flex-shrink:0}
+
+/* Bar chart */
+.bar-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:5px}
+.bar-fill{height:100%;border-radius:3px;transition:width .4s ease;background:var(--accent)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.modal-box{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:24px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:20px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:10000;animation:toastIn .25s ease;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast-success{background:var(--green);color:#fff}
+.toast-error{background:var(--red);color:#fff}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.empty{padding:40px 20px;text-align:center;color:var(--text-muted)}
+.clickable{cursor:pointer}
+
+/* Settings */
+.settings-section{margin-bottom:24px}
+.settings-section h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text)}
+.settings-hint{font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.6}
+.settings-hint a{color:var(--accent);text-decoration:none}
+.code-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;color:var(--text-dim);line-height:1.7;overflow-x:auto;margin-bottom:12px;white-space:pre}
+
+/* Analytics */
+.analytics-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.analytics-tab{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:13px;font-weight:500;transition:all .15s;cursor:pointer}
+.analytics-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.analytics-tab:hover:not(.active){background:var(--card);color:var(--text)}
+.chart-box{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:20px;margin-bottom:16px;overflow:hidden}
+.chart-title{font-size:14px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.forecast-section{background:var(--amber-dim);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:20px;margin-bottom:16px}
+.forecast-title{font-size:14px;font-weight:700;color:var(--amber);margin-bottom:14px}
+.forecast-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.forecast-card{background:#fff;border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(245,158,11,.2)}
+.forecast-card .fc-label{font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.forecast-card .fc-value{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--amber)}
+.forecast-card .fc-unit{font-size:11px;color:var(--text-muted)}
+.trend-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:12px}
+.trend-up{background:var(--red-dim);color:var(--red)}
+.trend-down{background:var(--green-dim);color:var(--green)}
+.trend-flat{background:var(--accent-dim);color:var(--accent)}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.kpi-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.kpi-value{font-size:20px;font-weight:700;font-family:var(--mono);color:var(--text)}
+.kpi-sub{font-size:11px;color:var(--text-dim);margin-top:3px}
+
+/* Lock screen */
+.lock-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;text-align:center;gap:16px}
+.lock-icon{font-size:48px;opacity:.3}
+.lock-title{font-size:18px;font-weight:700;color:var(--text-dim)}
+.lock-sub{font-size:13px;color:var(--text-muted);margin-bottom:8px}
+
+/* Barcode */
+.barcode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+.barcode-card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px;text-align:center;transition:all .15s;cursor:pointer}
+.barcode-card:hover{border-color:var(--accent);box-shadow:0 2px 12px rgba(108,140,255,.12)}
+.barcode-card .bc-name{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barcode-card .bc-sku{font-size:11px;color:var(--text-muted);font-family:var(--mono);margin-bottom:10px}
+.barcode-card svg{max-width:100%;height:auto}
+.barcode-card .bc-stock{font-size:12px;margin-top:8px;color:var(--text-dim)}
+.barcode-card .bc-actions{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.scanner-area{background:#000;border-radius:12px;overflow:hidden;position:relative;max-width:500px;margin:0 auto 20px;aspect-ratio:4/3}
+.scanner-area video{width:100%;height:100%;object-fit:cover;display:block}
+.scanner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.scanner-crosshair{width:65%;height:45%;border:2px solid rgba(108,140,255,.7);border-radius:12px;position:relative}
+.scanner-crosshair::before,.scanner-crosshair::after{content:"";position:absolute;left:50%;width:1px;height:100%;background:rgba(108,140,255,.25);transform:translateX(-50%)}
+.scanner-crosshair::after{width:100%;height:1px;top:50%;left:0;transform:translateY(-50%)}
+.scanner-line{position:absolute;top:0;left:5%;width:90%;height:2px;background:var(--accent);border-radius:1px;animation:scanLine 2s ease-in-out infinite;box-shadow:0 0 8px rgba(108,140,255,.5)}
+@keyframes scanLine{0%,100%{top:10%}50%{top:90%}}
+.scanner-result{background:var(--green-dim);border:1px solid rgba(16,185,129,.3);border-radius:10px;padding:16px;margin:0 auto 16px;max-width:500px;text-align:center}
+.scanner-result .sr-name{font-size:16px;font-weight:700;margin-bottom:4px}
+.scanner-result .sr-detail{font-size:13px;color:var(--text-dim)}
+.print-label-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #ccc}
+.print-label{border:1px dashed #ccc;padding:12px 8px;text-align:center;page-break-inside:avoid}
+.print-label .pl-name{font-size:10px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.print-label .pl-sku{font-size:8px;color:#666;font-family:var(--mono)}
+.print-label svg{max-width:100%;height:auto}
+@media print{
+  .no-print{display:none!important}
+  .print-only{display:block!important}
+  .print-label-grid{border:none}
+  .print-label{border:1px dashed #999;padding:8px 4px}
+  body{background:#fff}
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);width:260px;min-width:260px;box-shadow:4px 0 20px rgba(0,0,0,.4)}
+  .sidebar.open{transform:translateX(0)}
+  .mobile-overlay.show{display:block}
+  .mobile-header{display:flex}
+  .main{padding:0 0 80px}
+  .main-inner{padding:16px}
+  .page-title{font-size:18px;margin-bottom:16px}
+  .page-header h1{font-size:18px}
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+  .stat-card .value{font-size:20px}
+  .two-col{grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+  .card{padding:16px}
+  .filters{gap:6px}
+  .filter-btn{padding:6px 10px;font-size:12px}
+  .search-input{max-width:100%;flex:1 1 100%;order:10;margin-top:4px}
+  .inline-form{padding:16px}
+  .inline-form .form-row{grid-template-columns:1fr !important}
+  .form-input{font-size:16px;padding:11px 12px}
+  .modal-box{padding:20px;margin:0;border-radius:12px}
+  table{min-width:520px}
+  th,td{padding:9px 10px;font-size:13px}
+  .alert-item{padding:10px}
+  .btn-primary{padding:10px 14px;font-size:13px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .forecast-grid{grid-template-columns:1fr}
+  .barcode-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .scanner-area{aspect-ratio:4/3;max-width:100%}
+  .print-label-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:400px){
+  .stat-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .stat-card .value{font-size:18px}
+  .main-inner{padding:12px}
+}
+</style>
+</head>
+<body>
+<div id="loading-screen" style="position:fixed;inset:0;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .4s ease">
+  <div style="font-size:48px;margin-bottom:16px;animation:pulse 1.5s infinite">📦</div>
+  <div style="font-size:18px;font-weight:700;color:#1e293b;margin-bottom:6px">래브로 재고관리</div>
+  <div style="font-size:12px;color:#94a3b8;font-family:monospace">Loading...</div>
+</div>
+<div class="app" id="app"></div>
+<div id="toast" class="toast toast-success" style="display:none"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  래브로 재고관리 시스템 v5.1
+//  — 거래처 관리 + 바코드 + 운영자 권한 + 분석 리포트
+// ═══════════════════════════════════════════════════════════
+
+const CATEGORIES=[
+  {key:"company",label:"회사 창고",icon:"🏢"},
+  {key:"gonjiam",label:"곤지암 창고",icon:"🏭"},
+  {key:"reagent",label:"시약",icon:"🧪"},
+];
+const CAT_MAP=Object.fromEntries(CATEGORIES.map(c=>[c.key,c]));
+const UNITS=["EA","Box","Pack","Bottle","Set","Kg","L","mL"];
+
+const SAMPLE_CLIENTS=[
+  {id:"c1",name:"서울성모병원",dept:"병리과",phone:"02-2258-1234"},
+  {id:"c2",name:"세브란스병원",dept:"병리과",phone:"02-2228-5678"},
+  {id:"c3",name:"삼성서울병원",dept:"진단검사의학과",phone:"02-3410-3456"},
+  {id:"c4",name:"서울대학교병원",dept:"수술실",phone:"02-740-8901"},
+  {id:"c5",name:"고려대병원",dept:"연구실",phone:"02-3290-1122"},
+];
+
+const SAMPLE_ITEMS=[
+  {id:"i1",sku:"RGT-001",name:"HER2 항체 시약",category:"reagent",stock:3,minStock:5,unit:"Bottle",supplier:"Roche",location:"냉장고 A-1",lotNumber:"LOT2024001",expirationDate:"2026-05-15"},
+  {id:"i2",sku:"RGT-002",name:"슬라이드 글라스",category:"reagent",stock:120,minStock:50,unit:"Box",supplier:"Marienfeld",location:"선반 B-3",lotNumber:"LOT2023089",expirationDate:"2027-12-31"},
+  {id:"i3",sku:"RGT-003",name:"피펫 팁 (1000μL)",category:"reagent",stock:8,minStock:10,unit:"Pack",supplier:"Eppendorf",location:"선반 B-1",lotNumber:"LOT2024055",expirationDate:"2028-03-31"},
+  {id:"i4",sku:"RGT-004",name:"파라핀 왁스",category:"reagent",stock:15,minStock:5,unit:"Kg",supplier:"Sigma-Aldrich",location:"창고 C-2",lotNumber:"LOT2024021",expirationDate:"2029-01-01"},
+  {id:"i5",sku:"RGT-005",name:"자일렌",category:"reagent",stock:2,minStock:3,unit:"L",supplier:"Duksan",location:"위험물 캐비닛",lotNumber:"LOT2024099",expirationDate:"2026-12-31"},
+  {id:"i13",sku:"RGT-006",name:"에오신 염색 시약",category:"reagent",stock:6,minStock:4,unit:"Bottle",supplier:"Sakura",location:"냉장고 A-2",lotNumber:"LOT2024033",expirationDate:"2026-04-25"},
+  {id:"i14",sku:"RGT-007",name:"에탄올 (99.5%)",category:"reagent",stock:4,minStock:5,unit:"L",supplier:"OCI",location:"위험물 캐비닛",lotNumber:"LOT2024077",expirationDate:"2027-06-30"},
+  {id:"i6",sku:"CMP-001",name:"A4 복사용지",category:"company",stock:25,minStock:10,unit:"Box",supplier:"한국제지",location:"사무실 1층"},
+  {id:"i7",sku:"CMP-002",name:"라텍스 장갑 (M)",category:"company",stock:0,minStock:20,unit:"Box",supplier:"메디파크",location:"소모품 창고"},
+  {id:"i8",sku:"CMP-003",name:"KF94 마스크",category:"company",stock:50,minStock:30,unit:"Box",supplier:"보령메디앙스",location:"소모품 창고"},
+  {id:"i9",sku:"CMP-004",name:"토너 카트리지",category:"company",stock:1,minStock:3,unit:"EA",supplier:"삼성전자",location:"사무실 2층"},
+  {id:"i10",sku:"GNJ-001",name:"목재 팔레트",category:"gonjiam",stock:40,minStock:20,unit:"EA",supplier:"팔레트코리아",location:"야외 적재장"},
+  {id:"i11",sku:"GNJ-002",name:"포장 박스 (중)",category:"gonjiam",stock:5,minStock:50,unit:"EA",supplier:"고려판지",location:"포장실"},
+  {id:"i12",sku:"GNJ-003",name:"스트레치 필름",category:"gonjiam",stock:12,minStock:8,unit:"EA",supplier:"SKC",location:"포장실"},
+  {id:"i15",sku:"GNJ-004",name:"버블랩 포장재",category:"gonjiam",stock:3,minStock:10,unit:"EA",supplier:"에어팩코리아",location:"포장실"},
+];
+
+// 12개월치 샘플 기록 (분석용)
+function genSampleRecords(){
+  const items=["i1","i2","i3","i4","i5","i6","i7","i8","i9","i10","i11","i12","i13","i14","i15"];
+  const managers=["김민준","이서연","박지훈","강우철"];
+  const clients=["c1","c2","c3","c4","c5"];
+  const types=["out","out","out","in","in","return","dispose"];
+  const records=[];
+  const now=new Date();
+  let id=1;
+  for(let m=11;m>=0;m--){
+    const cnt=4+Math.floor(Math.random()*5);
+    for(let c=0;c<cnt;c++){
+      const d=new Date(now.getFullYear(),now.getMonth()-m,Math.floor(Math.random()*26)+1);
+      const ty=types[Math.floor(Math.random()*types.length)];
+      const qty=Math.floor(Math.random()*15)+1;
+      const rec={id:"r"+(id++),itemId:items[Math.floor(Math.random()*items.length)],type:ty,qty,date:d.toISOString().slice(0,10),manager:managers[Math.floor(Math.random()*managers.length)]};
+      if(ty==="out")rec.clientId=clients[Math.floor(Math.random()*clients.length)];
+      records.push(rec);
+    }
+  }
+  return records;
+}
+
+const SAMPLE_ORDERS=[
+  {id:"o1",itemId:"i7",qty:20,status:"ordered",date:"2026-04-02",note:"긴급 발주"},
+  {id:"o2",itemId:"i11",qty:50,status:"pending",date:"2026-04-03",note:""},
+];
+const ORDER_STATUS={
+  pending:{label:"대기",color:"#f59e0b",next:"ordered"},
+  ordered:{label:"발주완료",color:"#3b82f6",next:"received"},
+  received:{label:"입고완료",color:"#10b981",next:null},
+};
+
+// ── State ──
+let state={
+  page:"dashboard",items:[],records:[],orders:[],clients:[],
+  filter:"all",search:"",recordSearch:"",
+  showForm:false,sidebarOpen:false,clientSearch:"",clientDetail:null,
+  isAdmin:false,
+  analyticsTab:"monthly",
+  analyticsFilter:"all",
+};
+let toastTimer=null;
+let firebaseApp=null,firebaseDb=null,firebaseRef=null,firebaseListener=null;
+let dbMode="local";
+
+// ── Utils ──
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function fmt(n){return Number(n).toLocaleString("ko-KR")}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){if(!s)return"";const d=document.createElement("div");d.textContent=String(s);return d.innerHTML}
+
+// ── Auth (SHA-256 via Web Crypto) ──
+const ADMIN_HASH_KEY="invenpro-admin-hash";
+const DEFAULT_ADMIN_PW="labro2024";
+
+async function sha256(msg){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(msg));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function initAdminPassword(){
+  if(!localStorage.getItem(ADMIN_HASH_KEY)){
+    const h=await sha256(DEFAULT_ADMIN_PW);
+    localStorage.setItem(ADMIN_HASH_KEY,h);
+  }
+}
+async function verifyAdminPassword(pw){
+  const stored=localStorage.getItem(ADMIN_HASH_KEY);
+  const hash=await sha256(pw);
+  return hash===stored;
+}
+async function changeAdminPassword(oldPw,newPw){
+  if(!await verifyAdminPassword(oldPw)){showToast("현재 비밀번호가 올바르지 않습니다","error");return false}
+  const h=await sha256(newPw);
+  localStorage.setItem(ADMIN_HASH_KEY,h);
+  showToast("비밀번호가 변경되었습니다");return true;
+}
+
+function showAdminLogin(){
+  document.getElementById("adminLoginModal").style.display="flex";
+  setTimeout(()=>document.getElementById("adminPwInput")?.focus(),100);
+}
+function hideAdminLogin(){document.getElementById("adminLoginModal").style.display="none"}
+async function doAdminLogin(){
+  const pw=document.getElementById("adminPwInput").value;
+  if(!pw){showToast("비밀번호를 입력해주세요","error");return}
+  const ok=await verifyAdminPassword(pw);
+  if(ok){
+    state.isAdmin=true;hideAdminLogin();
+    document.getElementById("adminPwInput").value="";
+    showToast("운영자 로그인 완료");render();
+  }else{showToast("비밀번호가 올바르지 않습니다","error")}
+}
+function doAdminLogout(){
+  if(!confirm("운영자 로그아웃 하시겠습니까?"))return;
+  state.isAdmin=false;
+  if(state.page==="settings"||state.page==="analytics")state.page="dashboard";
+  showToast("로그아웃 되었습니다");render();
+}
+function showChangePwModal(){
+  document.getElementById("changePwModal").style.display="flex";
+}
+function hideChangePwModal(){document.getElementById("changePwModal").style.display="none"}
+async function doChangePw(){
+  const old=document.getElementById("cpw-old").value;
+  const nw=document.getElementById("cpw-new").value;
+  const cf=document.getElementById("cpw-confirm").value;
+  if(!old||!nw||!cf){showToast("모든 필드를 입력해주세요","error");return}
+  if(nw!==cf){showToast("새 비밀번호가 일치하지 않습니다","error");return}
+  if(nw.length<6){showToast("비밀번호는 6자 이상이어야 합니다","error");return}
+  const ok=await changeAdminPassword(old,nw);
+  if(ok){hideChangePwModal();document.getElementById("cpw-old").value="";document.getElementById("cpw-new").value="";document.getElementById("cpw-confirm").value=""}
+}
+
+// ── Storage ──
+const LS_KEY="invenpro-data";
+const FB_CFG_KEY="invenpro-firebase-config";
+
+function loadLocal(){
+  try{const r=localStorage.getItem(LS_KEY);if(r){const d=JSON.parse(r);state.items=d.items||[];state.records=d.records||[];state.orders=d.orders||[];state.clients=d.clients||[];return true}}catch(e){}
+  return false;
+}
+function saveLocal(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({items:state.items,records:state.records,orders:state.orders,clients:state.clients}))}catch(e){}
+}
+function loadSampleData(){
+  state.items=SAMPLE_ITEMS.map(i=>({...i}));
+  state.records=genSampleRecords();
+  state.orders=SAMPLE_ORDERS.map(o=>({...o}));
+  state.clients=SAMPLE_CLIENTS.map(c=>({...c}));
+}
+function getPayload(){return{items:state.items,records:state.records,orders:state.orders,clients:state.clients,_updated:Date.now()}}
+
+function getSavedFirebaseConfig(){try{const r=localStorage.getItem(FB_CFG_KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function saveFirebaseConfig(cfg){try{localStorage.setItem(FB_CFG_KEY,JSON.stringify(cfg))}catch(e){}}
+function clearFirebaseConfig(){try{localStorage.removeItem(FB_CFG_KEY)}catch(e){}}
+
+function connectFirebase(cfg){
+  try{
+    if(firebaseListener&&firebaseRef){firebaseRef.off("value",firebaseListener);firebaseListener=null}
+    if(firebaseApp){firebaseApp.delete().catch(()=>{})}
+    firebaseApp=firebase.initializeApp(cfg,"invenpro-"+Date.now());
+    firebaseDb=firebaseApp.database();
+    firebaseRef=firebaseDb.ref("invenpro");
+    firebaseListener=firebaseRef.on("value",snap=>{
+      const d=snap.val();
+      if(d){state.items=d.items||[];state.records=d.records||[];state.orders=d.orders||[];state.clients=d.clients||[];saveLocal();dbMode="online";render();}
+    },err=>{console.error(err);dbMode="error";render();});
+    dbMode="online";saveFirebaseConfig(cfg);showToast("Firebase 연결 성공! 실시간 동기화 중");render();
+  }catch(e){console.error(e);dbMode="error";showToast("Firebase 연결 실패: "+e.message,"error");render();}
+}
+function disconnectFirebase(){
+  if(firebaseListener&&firebaseRef){firebaseRef.off("value",firebaseListener);firebaseListener=null}
+  if(firebaseApp){try{firebaseApp.delete()}catch(e){}}
+  firebaseApp=null;firebaseDb=null;firebaseRef=null;clearFirebaseConfig();dbMode="local";showToast("Firebase 연결 해제됨 (로컬 모드)");render();
+}
+function saveData(){
+  saveLocal();
+  if(dbMode==="online"&&firebaseRef){firebaseRef.set(getPayload()).catch(err=>{console.error(err);dbMode="error";render();})}
+}
+function resetData(){loadSampleData();saveData();showToast("샘플 데이터로 초기화되었습니다");render()}
+
+// ── Helpers ──
+function itemMap(){return Object.fromEntries(state.items.map(i=>[i.id,i]))}
+function clientMap(){return Object.fromEntries(state.clients.map(c=>[c.id,c]))}
+function getClientStats(){
+  const im=itemMap();
+  return state.clients.map(c=>{
+    const recs=state.records.filter(r=>r.clientId===c.id);
+    const totalQty=recs.reduce((a,r)=>a+r.qty,0);
+    const lastRec=recs.sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return{...c,recordCount:recs.length,totalQty,lastDate:lastRec?.date||"—"};
+  });
+}
+function getStats(){
+  const todayDate=new Date(today());
+  const d30=new Date(todayDate);d30.setDate(d30.getDate()+30);
+  const d60=new Date(todayDate);d60.setDate(d60.getDate()+60);
+  const short=state.items.filter(i=>i.stock<=i.minStock);
+  const activeOrders=state.orders.filter(o=>o.status!=="received").length;
+  const byCat=CATEGORIES.map(c=>{
+    const ci=state.items.filter(i=>i.category===c.key);
+    return{...c,count:ci.length,short:ci.filter(i=>i.stock<=i.minStock).length};
+  });
+  const expiryItems=state.items.filter(i=>i.expirationDate).map(i=>{
+    const exp=new Date(i.expirationDate);const diffMs=exp-todayDate;const diffDays=Math.ceil(diffMs/(1000*60*60*24));return{...i,daysLeft:diffDays};
+  });
+  const expired=expiryItems.filter(i=>i.daysLeft<=0);
+  const expiring30=expiryItems.filter(i=>i.daysLeft>0&&i.daysLeft<=30);
+  const expiring60=expiryItems.filter(i=>i.daysLeft>30&&i.daysLeft<=60);
+  const expiryAlert=[...expired,...expiring30,...expiring60].sort((a,b)=>a.daysLeft-b.daysLeft);
+  return{total:state.items.length,short:short.length,activeOrders,shortItems:short,byCat,expired,expiring30,expiring60,expiryAlert};
+}
+function statusOf(item){
+  if(item.stock===0)return{text:"품절",cls:"tag-red",dot:"var(--red)"};
+  if(item.stock<=item.minStock)return{text:"부족",cls:"tag-red",dot:"var(--amber)"};
+  return{text:"정상",cls:"tag-green",dot:"var(--green)"};
+}
+
+// ── Toast ──
+function showToast(msg,type="success"){
+  clearTimeout(toastTimer);
+  const el=document.getElementById("toast");
+  if(el){el.className=`toast toast-${type}`;el.textContent=msg;el.style.display="block"}
+  toastTimer=setTimeout(()=>{if(el)el.style.display="none"},2800);
+}
+
+// ── CRUD ──
+function addItem(data){state.items.push({...data,id:uid()});saveData();showToast("품목이 등록되었습니다");render()}
+function updateItem(id,data){state.items=state.items.map(i=>i.id===id?{...i,...data}:i);saveData();showToast("품목이 수정되었습니다");render()}
+function deleteItem(id){
+  if(!state.isAdmin){showToast("운영자만 삭제할 수 있습니다","error");return}
+  state.items=state.items.filter(i=>i.id!==id);
+  state.records=state.records.filter(r=>r.itemId!==id);
+  state.orders=state.orders.filter(o=>o.itemId!==id);
+  saveData();showToast("품목이 삭제되었습니다");render();
+}
+function addRecord(rec){
+  state.records.unshift({...rec,id:uid()});
+  const isIn=rec.type==="in"||rec.type==="return";
+  state.items=state.items.map(i=>{if(i.id!==rec.itemId)return i;return{...i,stock:Math.max(0,i.stock+(isIn?rec.qty:-rec.qty))};});
+  const typeLabel={in:"입고",out:"출고",return:"반품",dispose:"폐기"}[rec.type]||"처리";
+  saveData();showToast(`${typeLabel} 처리되었습니다`);render();
+}
+function updateRecord(id,newData){
+  const old=state.records.find(r=>r.id===id);if(!old)return;
+  const wasIn=old.type==="in"||old.type==="return";
+  state.items=state.items.map(i=>{if(i.id!==old.itemId)return i;return{...i,stock:Math.max(0,i.stock+(wasIn?-old.qty:old.qty))};});
+  const isIn=newData.type==="in"||newData.type==="return";
+  state.items=state.items.map(i=>{if(i.id!==newData.itemId)return i;return{...i,stock:Math.max(0,i.stock+(isIn?newData.qty:-newData.qty))};});
+  state.records=state.records.map(r=>r.id===id?{...r,...newData}:r);
+  saveData();showToast("기록이 수정되었습니다");render();
+}
+function deleteRecord(id){
+  if(!state.isAdmin){showToast("운영자만 삭제할 수 있습니다","error");return}
+  const rec=state.records.find(r=>r.id===id);if(!rec)return;
+  const wasIn=rec.type==="in"||rec.type==="return";
+  state.items=state.items.map(i=>{if(i.id!==rec.itemId)return i;return{...i,stock:Math.max(0,i.stock+(wasIn?-rec.qty:rec.qty))};});
+  state.records=state.records.filter(r=>r.id!==id);
+  saveData();showToast("기록이 삭제되었습니다");render();
+}
+function addOrder(order){state.orders.unshift({...order,id:uid(),status:"pending",date:today()});saveData();showToast("발주가 등록되었습니다");render()}
+function advanceOrder(id){
+  state.orders=state.orders.map(o=>{
+    if(o.id!==id)return o;
+    const next=ORDER_STATUS[o.status]?.next;if(!next)return o;
+    if(next==="received"){
+      state.records.unshift({id:uid(),itemId:o.itemId,type:"in",qty:o.qty,date:today(),note:"발주 입고"});
+      state.items=state.items.map(i=>i.id===o.itemId?{...i,stock:i.stock+o.qty}:i);
+      showToast("입고 완료 처리되었습니다");
+    }else{showToast(`상태가 '${ORDER_STATUS[next].label}'로 변경되었습니다`)}
+    return{...o,status:next};
+  });
+  saveData();render();
+}
+function toggleReagentFields(cat){const el=document.getElementById("m-reagent-fields");if(el)el.style.display=cat==="reagent"?"block":"none"}
+
+// ── Client CRUD ──
+function addClient(data){state.clients.push({...data,id:uid()});saveData();showToast("거래처가 등록되었습니다");render()}
+function updateClient(id,data){state.clients=state.clients.map(c=>c.id===id?{...c,...data}:c);saveData();showToast("거래처가 수정되었습니다");render()}
+function deleteClient(id){
+  if(!state.isAdmin){showToast("운영자만 삭제할 수 있습니다","error");return}
+  if(!confirm("이 거래처를 삭제하시겠습니까?"))return;
+  state.clients=state.clients.filter(c=>c.id!==id);saveData();showToast("거래처가 삭제되었습니다");render();
+}
+function setClientSearch(v){state.clientSearch=v;render()}
+function showClientDetail(id){state.clientDetail=id;render()}
+function closeClientDetail(){state.clientDetail=null;render()}
+function toggleClientField(){
+  const wrap=document.getElementById("r-client-wrap");
+  const wrap2=document.getElementById("gr-client-wrap");
+  const type=(document.getElementById("r-type")||document.getElementById("gr-type"))?.value;
+  if(wrap)wrap.style.display=type==="out"?"block":"none";
+  if(wrap2)wrap2.style.display=type==="out"?"block":"none";
+}
+
+function showItemBarcode(id){
+  const item=state.items.find(i=>i.id===id);if(!item)return;
+  const fa=document.getElementById("item-form-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="item-form" style="text-align:center">
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px">${esc(item.name)}</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px">${esc(item.location||"")} · ${esc(item.supplier||"")}</div>
+    <div id="item-bc-preview" style="margin:0 auto;max-width:280px"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
+      <button class="btn-outline btn-sm" onclick="copySKU('${esc(item.sku||item.id)}')">📋 코드 복사</button>
+      <button class="btn-outline btn-sm" onclick="printSingleLabel('${id}')">🖨 라벨 인쇄</button>
+      <button class="btn-outline btn-sm" onclick="document.getElementById('item-form').remove()">닫기</button>
+    </div>
+  </div>`;
+  setTimeout(()=>generateQRCode("item-bc-preview",item.sku||item.id),50);
+}
+
+function printSingleLabel(id){
+  const item=state.items.find(i=>i.id===id);if(!item)return;
+  const tmp=document.createElement("div");
+  tmp.style.position="absolute";tmp.style.left="-9999px";
+  document.body.appendChild(tmp);
+  try{new QRCode(tmp,{text:item.sku||item.id,width:120,height:120,colorDark:"#000",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+  const canvas=tmp.querySelector("canvas");
+  const dataUrl=canvas?canvas.toDataURL("image/png"):"";
+  document.body.removeChild(tmp);
+  const printWin=window.open("","_blank","width=400,height=400");
+  printWin.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>QR 라벨</title>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column}
+  .name{font-size:12px;font-weight:700;margin-bottom:2px}.loc{font-size:9px;color:#666;margin-bottom:6px}.sku{font-size:10px;color:#444;font-family:monospace;margin-top:4px}img{width:120px;height:120px}</style></head><body>
+  <div class="name">${esc(item.name)}</div>
+  <div class="loc">${esc(item.location||"")}</div>
+  ${dataUrl?`<img src="${dataUrl}">`:""}
+  <div class="sku">${esc(item.sku||item.id)}</div>
+  <script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
+  printWin.document.close();
+}
+
+// ── CSV ──
+function exportCSV(){
+  const im=itemMap();const cm=clientMap();
+  let csv="\uFEFF품목코드,품목명,카테고리,납품사,현재고,최소재고,단위,보관위치,Lot Number,Expiration Date,상태\n";
+  state.items.forEach(i=>{
+    const cat=CAT_MAP[i.category]?.label||"";const st=i.stock===0?"품절":i.stock<=i.minStock?"부족":"정상";
+    csv+=`"${i.sku||""}","${i.name}","${cat}","${i.supplier||""}",${i.stock},${i.minStock},"${i.unit}","${i.location}","${i.lotNumber||""}","${i.expirationDate||""}","${st}"\n`;
+  });
+  const typeLabel={in:"입고",out:"출고",return:"반품",dispose:"폐기"};
+  csv+="\n입출고 기록\n날짜,품목코드,품목명,유형,수량,거래처,담당자\n";
+  state.records.forEach(r=>{
+    const item=im[r.itemId];const client=cm[r.clientId];
+    csv+=`"${r.date}","${item?.sku||""}","${item?.name||"(삭제됨)"}","${typeLabel[r.type]||r.type}",${r.qty},"${client?.name||""}","${r.manager||""}"\n`;
+  });
+  csv+="\n거래처 목록\n거래처명,납품처,연락처\n";
+  state.clients.forEach(c=>{csv+=`"${c.name}","${c.dept||""}","${c.phone||""}"\n`;});
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`재고현황_${today()}.csv`;a.click();
+  showToast("CSV 파일이 다운로드되었습니다");
+}
+
+// ── Nav ──
+function toggleSidebar(){state.sidebarOpen=!state.sidebarOpen;render()}
+function closeSidebar(){state.sidebarOpen=false;render()}
+function navigate(page){
+  if((page==="settings"||page==="analytics")&&!state.isAdmin){
+    showToast("운영자만 접근할 수 있습니다","error");return;
+  }
+  stopScanner();scanResult=null;
+  state.page=page;state.showForm=false;state.filter="all";state.search="";state.clientDetail=null;closeSidebar();
+}
+function setFilter(f){state.filter=f;render()}
+function setSearch(v){state.search=v;render()}
+function setRecordSearch(v){state.recordSearch=v;render()}
+function setAnalyticsTab(t){state.analyticsTab=t;render()}
+function setAnalyticsFilter(v){state.analyticsFilter=v;render()}
+
+// ── Analytics Helpers ──
+function getMonthlyData(monthsBack=12){
+  const result={};const now=new Date();
+  for(let i=monthsBack-1;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    result[key]={year:d.getFullYear(),month:d.getMonth()+1,in:0,out:0,label:`${d.getMonth()+1}월`,key};
+  }
+  const af=state.analyticsFilter;
+  state.records.filter(r=>!r.date?false:af==="all"||r.itemId===af).forEach(r=>{
+    const key=r.date.slice(0,7);if(!result[key])return;
+    if(r.type==="in"||r.type==="return")result[key].in+=r.qty;else result[key].out+=r.qty;
+  });
+  return Object.values(result);
+}
+function getQuarterlyData(){
+  const result={};
+  const af=state.analyticsFilter;
+  state.records.filter(r=>!r.date?false:af==="all"||r.itemId===af).forEach(r=>{
+    const [y,m]=r.date.split("-").map(Number);const q=Math.ceil(m/3);const key=`${y}-Q${q}`;
+    if(!result[key])result[key]={year:y,quarter:q,in:0,out:0,label:`${y} Q${q}`};
+    if(r.type==="in"||r.type==="return")result[key].in+=r.qty;else result[key].out+=r.qty;
+  });
+  return Object.values(result).sort((a,b)=>a.year!==b.year?a.year-b.year:a.quarter-b.quarter);
+}
+function getYearlyData(){
+  const result={};
+  const af=state.analyticsFilter;
+  state.records.filter(r=>!r.date?false:af==="all"||r.itemId===af).forEach(r=>{
+    const y=r.date.slice(0,4);
+    if(!result[y])result[y]={year:y,in:0,out:0,label:`${y}년`};
+    if(r.type==="in"||r.type==="return")result[y].in+=r.qty;else result[y].out+=r.qty;
+  });
+  return Object.values(result).sort((a,b)=>a.year-b.year);
+}
+function getItemRanking(){
+  const im=itemMap();const result={};
+  state.records.forEach(r=>{
+    if(!result[r.itemId])result[r.itemId]={id:r.itemId,name:im[r.itemId]?.name||"(삭제됨)",in:0,out:0,total:0};
+    if(r.type==="in"||r.type==="return")result[r.itemId].in+=r.qty;else result[r.itemId].out+=r.qty;
+    result[r.itemId].total+=r.qty;
+  });
+  return Object.values(result).sort((a,b)=>b.total-a.total);
+}
+function linearRegression(data){
+  const n=data.length;if(n<2)return null;
+  const sumX=data.reduce((a,d)=>a+d.x,0);const sumY=data.reduce((a,d)=>a+d.y,0);
+  const sumXY=data.reduce((a,d)=>a+d.x*d.y,0);const sumX2=data.reduce((a,d)=>a+d.x*d.x,0);
+  const denom=n*sumX2-sumX*sumX;if(denom===0)return null;
+  const slope=(n*sumXY-sumX*sumY)/denom;
+  const intercept=(sumY-slope*sumX)/n;
+  return{slope,intercept};
+}
+function getForecast(monthlyData,months=3){
+  const outData=monthlyData.map((d,i)=>({x:i,y:d.out}));
+  const reg=linearRegression(outData);if(!reg)return[];
+  const last=monthlyData[monthlyData.length-1];
+  const lastDate=new Date(last.year,last.month-1,1);
+  const result=[];
+  for(let i=1;i<=months;i++){
+    const x=monthlyData.length-1+i;
+    const predicted=Math.max(0,Math.round(reg.slope*x+reg.intercept));
+    const d=new Date(lastDate.getFullYear(),lastDate.getMonth()+i,1);
+    result.push({year:d.getFullYear(),month:d.getMonth()+1,in:0,out:predicted,label:`${d.getMonth()+1}월`,forecast:true});
+  }
+  return{forecasts:result,slope:reg.slope,intercept:reg.intercept};
+}
+
+// ── SVG Bar Chart ──
+function renderBarChart(data,opts={}){
+  const {colorIn="#6c8cff",colorOut="#ef4444",colorFc="#f59e0b",legendIn="입고",legendOut="출고"} = opts;
+  if(!data.length)return`<div class="empty">데이터가 없습니다</div>`;
+  const W=720,H=220,PL=44,PB=42,PT=28,PR=20;
+  const cW=W-PL-PR,cH=H-PT-PB;
+  const maxVal=Math.max(...data.map(d=>Math.max(d.in||0,d.out||0)),1);
+  const gW=cW/data.length;
+  const bW=Math.max(5,Math.min(20,(gW/2)-3));
+  let svg="";
+  for(let i=0;i<=4;i++){
+    const y=PT+cH-(i/4)*cH;const v=Math.round((i/4)*maxVal);
+    svg+=`<line x1="${PL}" y1="${y.toFixed(0)}" x2="${W-PR}" y2="${y.toFixed(0)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    svg+=`<text x="${PL-5}" y="${(y+4).toFixed(0)}" text-anchor="end" font-size="9" fill="#94a3b8">${v}</text>`;
+  }
+  data.forEach((d,i)=>{
+    const gx=PL+i*gW;const cx=gx+gW/2;
+    const inH=((d.in||0)/maxVal)*cH;
+    const outH=((d.out||0)/maxVal)*cH;
+    const fcLine=d.forecast;
+    if(fcLine){svg+=`<line x1="${gx.toFixed(1)}" y1="${PT}" x2="${gx.toFixed(1)}" y2="${PT+cH}" stroke="${colorFc}" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>"`;}
+    const inX=cx-bW-1;const inY=PT+cH-inH;
+    const inC=fcLine?"#a5b4fc":colorIn;
+    if(d.in>0){
+      svg+=`<rect x="${inX.toFixed(1)}" y="${inY.toFixed(1)}" width="${bW}" height="${inH.toFixed(1)}" fill="${inC}" rx="2"/>`;
+      if(inH>12)svg+=`<text x="${(inX+bW/2).toFixed(1)}" y="${(inY-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="${inC}">${d.in}</text>`;
+    }
+    const outX=cx+1;const outY=PT+cH-outH;
+    const outC=fcLine?colorFc:colorOut;
+    if(d.out>0||fcLine){
+      svg+=`<rect x="${outX.toFixed(1)}" y="${outY.toFixed(1)}" width="${bW}" height="${Math.max(outH,fcLine&&d.out===0?0:outH).toFixed(1)}" fill="${outC}" rx="2" opacity="${fcLine?'0.75':'1'}"/>`;
+      if(outH>12)svg+=`<text x="${(outX+bW/2).toFixed(1)}" y="${(outY-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="${outC}">${d.out}</text>`;
+    }
+    const fs=data.length>10?8:10;const fc=d.forecast?"#d97706":"#94a3b8";
+    svg+=`<text x="${cx.toFixed(1)}" y="${(H-6).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="${fc}" font-weight="${d.forecast?'600':'400'}">${d.label}</text>`;
+  });
+  svg+=`<rect x="${W-PR-150}" y="6" width="9" height="9" fill="${colorIn}" rx="1"/>`;
+  svg+=`<text x="${W-PR-138}" y="14" font-size="10" fill="#475569">${legendIn}</text>`;
+  svg+=`<rect x="${W-PR-90}" y="6" width="9" height="9" fill="${colorOut}" rx="1"/>`;
+  svg+=`<text x="${W-PR-78}" y="14" font-size="10" fill="#475569">${legendOut}</text>`;
+  svg+=`<rect x="${W-PR-150}" y="20" width="9" height="9" fill="${colorFc}" rx="1" opacity="0.75"/>`;
+  svg+=`<text x="${W-PR-138}" y="28" font-size="10" fill="#475569">예측 출고</text>`;
+  return`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:300px;font-family:sans-serif">${svg}</svg></div>`;
+}
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function render(){
+  const stats=getStats();
+  const app=document.getElementById("app");
+  const alertCount=stats.short+(stats.expired.length)+(stats.expiring30.length);
+  app.innerHTML=`
+    <div class="mobile-overlay ${state.sidebarOpen?"show":""}" onclick="closeSidebar()"></div>
+    <aside class="sidebar ${state.sidebarOpen?"open":""}">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-wrap">
+          <div class="sidebar-logo-img">
+            <svg viewBox="0 0 36 36" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="4,2 8,2 6,26 2,26" fill="#8aba2a"/>
+              <polygon points="9,2 15,2 13,26 7,26" fill="#2d6b1e"/>
+              <polygon points="16,2 20,2 18,26 14,26" fill="#8aba2a"/>
+              <polygon points="21,2 27,2 25,26 19,26" fill="#2d6b1e"/>
+              <rect x="2" y="26" width="28" height="8" rx="1" fill="#2d6b1e"/>
+              <rect x="2" y="26" width="28" height="4" rx="1" fill="#8aba2a" opacity=".45"/>
+            </svg>
+          </div>
+          <div class="sidebar-logo-text">
+            <h1>래브로 재고</h1>
+            <p>INVENTORY v5.0</p>
+          </div>
+        </div>
+      </div>
+      <nav>
+        ${state.isAdmin?`<div class="admin-badge-bar">🔐 <span style="flex:1">운영자 모드</span></div>`:""}
+        <div class="db-bar ${dbMode}" onclick="navigate('settings')" title="DB 설정">
+          <span class="db-dot"></span>
+          <span style="flex:1">${dbMode==="online"?"실시간 동기화 중":dbMode==="error"?"연결 오류":"로컬 저장 모드"}</span>
+          <span style="font-size:11px;opacity:.7">⚙</span>
+        </div>
+        <div class="nav-section-label">메뉴</div>
+        ${[
+          {key:"dashboard",label:"대시보드",icon:"📊"},
+          {key:"items",label:"품목 관리",icon:"📋"},
+          {key:"records",label:"입출고 기록",icon:"📝"},
+          {key:"clients",label:"거래처 관리",icon:"🏥"},
+          {key:"barcode",label:"QR코드",icon:"📱"},
+          {key:"orders",label:"발주 / 알림",icon:"🔔"},
+        ].map(n=>`
+          <button class="nav-btn ${state.page===n.key?"active":""}" onclick="navigate('${n.key}')">
+            <span class="icon">${n.icon}</span>${n.label}
+            ${n.key==="orders"&&alertCount>0?`<span class="nav-badge">${alertCount}</span>`:""}
+          </button>`).join("")}
+        ${state.isAdmin?`
+          <div class="nav-section-label">운영자</div>
+          <button class="nav-btn ${state.page==="analytics"?"active":""}" onclick="navigate('analytics')">
+            <span class="icon">📈</span>분석 리포트
+          </button>
+          <button class="nav-btn ${state.page==="settings"?"active":""}" onclick="navigate('settings')">
+            <span class="icon">⚙️</span>DB 설정
+          </button>
+        `:""}
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="sidebar-action" onclick="exportCSV();closeSidebar()"><span>⬇</span> CSV 내보내기</button>
+        ${state.isAdmin?`<button class="sidebar-action" onclick="if(confirm('샘플 데이터로 초기화하시겠습니까?')){resetData();closeSidebar()}"><span>↺</span> 데이터 초기화</button>`:""}
+        ${state.isAdmin
+          ?`<button class="sidebar-action logout-btn" onclick="doAdminLogout()"><span>🔓</span> 운영자 로그아웃</button>`
+          :`<button class="sidebar-action admin-btn" onclick="showAdminLogin();closeSidebar()"><span>🔐</span> 운영자 로그인</button>`}
+      </div>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0">
+      <div class="mobile-header">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <h1>래브로 재고관리</h1>
+        ${state.isAdmin?`<span style="font-size:11px;background:var(--accent-dim);color:var(--accent);padding:3px 8px;border-radius:12px;font-weight:600">운영자</span>`:`<span class="db-dot" style="width:8px;height:8px;border-radius:50%;background:${dbMode==="online"?"var(--green)":dbMode==="error"?"var(--red)":"var(--amber)"}"></span>`}
+      </div>
+      <main class="main" id="main-content"></main>
+    </div>
+  `;
+  const main=document.getElementById("main-content");
+  switch(state.page){
+    case"dashboard":renderDashboard(main,stats);break;
+    case"items":renderItems(main);break;
+    case"records":renderRecords(main);break;
+    case"clients":renderClients(main);break;
+    case"barcode":renderBarcodePage(main);break;
+    case"orders":renderOrders(main,stats);break;
+    case"analytics":renderAnalytics(main);break;
+    case"settings":renderSettings(main);break;
+  }
+}
+
+// ═══════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(el,stats){
+  const recentRecs=state.records.slice(0,5);const im=itemMap();const cm=clientMap();
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="stat-grid">
+      <div class="card stat-card"><div class="label">전체 품목</div><div class="value">${fmt(stats.total)}<span class="unit">종</span></div></div>
+      <div class="card stat-card"><div class="label">재고 부족</div><div class="value" style="color:var(--red)">${fmt(stats.short)}<span class="unit">종</span></div></div>
+      <div class="card stat-card"><div class="label">등록 거래처</div><div class="value" style="color:var(--accent)">${fmt(state.clients.length)}<span class="unit">곳</span></div></div>
+      <div class="card stat-card"><div class="label">유통기한 경고</div><div class="value" style="color:var(--amber)">${fmt(stats.expired.length+stats.expiring30.length)}<span class="unit">종</span></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-header" style="padding:0 0 14px;border:none;margin-bottom:8px">창고별 현황</div>
+        ${stats.byCat.map(c=>`
+          <div class="cat-row">
+            <span class="cat-icon">${c.icon}</span>
+            <div class="cat-info">
+              <div class="name">${c.label}</div>
+              <div class="sub">전체 ${c.count}종${c.short>0?` · <span style="color:var(--red)">부족 ${c.short}종</span>`:""}</div>
+            </div>
+            <button class="btn-sm btn-outline" onclick="setFilter('${c.key}');navigate('items')">보기</button>
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <div class="section-header" style="padding:0 0 14px;border:none;margin-bottom:8px">최근 입출고</div>
+        ${recentRecs.length===0?`<div class="empty" style="padding:20px">기록 없음</div>`:
+          recentRecs.map(r=>{const item=im[r.itemId];const typeLabel={in:"입고",out:"출고",return:"반품",dispose:"폐기"};const typeColor={in:"var(--green)",out:"var(--red)",return:"var(--accent)",dispose:"var(--text-muted)"};return`
+          <div class="short-row">
+            <span class="short-dot" style="background:${typeColor[r.type]||"var(--text-muted)"}"></span>
+            <span class="fs13 fw500" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item?.name||"(삭제됨)"}</span>
+            <span class="fs12 dim">${typeLabel[r.type]||r.type} ${r.qty}</span>
+            <span class="fs11 muted">${r.date?.slice(5)||""}</span>
+          </div>`}).join("")}
+      </div>
+    </div>
+    ${stats.expiryAlert.length>0?`
+    <div class="alert-box">
+      <div class="alert-title">⚠️ 유통기한 알림</div>
+      ${stats.expiryAlert.slice(0,4).map(i=>`
+        <div class="alert-item">
+          <span class="alert-dot" style="background:${i.daysLeft<=0?"var(--red)":"var(--amber)"}"></span>
+          <div class="alert-info">
+            <div class="name">${esc(i.name)}</div>
+            <span class="detail">${i.expirationDate} · ${i.daysLeft<=0?"만료됨":`${i.daysLeft}일 남음`}</span>
+          </div>
+          <span class="tag ${i.daysLeft<=0?"tag-red":"tag-amber"}">${i.daysLeft<=0?"만료":"D-"+i.daysLeft}</span>
+        </div>`).join("")}
+    </div>`:""}
+    ${stats.shortItems.length>0?`
+    <div class="card">
+      <div class="section-header" style="padding:0 0 14px;border:none;margin-bottom:8px">재고 부족 품목</div>
+      ${stats.shortItems.map(i=>`
+        <div class="short-row">
+          <span class="short-dot" style="background:${i.stock===0?"var(--red)":"var(--amber)"}"></span>
+          <span class="fs13 fw500" style="flex:1">${esc(i.name)}</span>
+          <span class="fs12 mono" style="color:${i.stock===0?"var(--red)":"var(--amber)"}">${i.stock} / ${i.minStock} ${i.unit}</span>
+          <button class="btn-sm btn-primary" onclick="quickOrder('${i.id}',${Math.max(1,i.minStock-i.stock)})">발주</button>
+        </div>`).join("")}
+    </div>`:""}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  ITEMS
+// ═══════════════════════════════════════════
+function renderItems(el){
+  let items=state.items;
+  if(state.filter!=="all")items=items.filter(i=>i.category===state.filter);
+  if(state.search)items=items.filter(i=>(i.name+i.sku+i.supplier+i.location).toLowerCase().includes(state.search.toLowerCase()));
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="page-header">
+      <h1>📋 품목 관리</h1>
+      <button class="btn-primary" onclick="openAddItem()">+ 품목 추가</button>
+    </div>
+    <div class="filters">
+      ${[{key:"all",label:"전체"},...CATEGORIES.map(c=>({key:c.key,label:c.label}))].map(f=>`<button class="filter-btn ${state.filter===f.key?"active":""}" onclick="setFilter('${f.key}')">${f.label}</button>`).join("")}
+      <input class="search-input" placeholder="검색..." value="${esc(state.search)}" oninput="setSearch(this.value)">
+    </div>
+    <div id="item-form-area"></div>
+    <div class="table-wrap"><div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>품목코드</th><th>품목명</th><th>카테고리</th><th>현재고</th><th>최소재고</th><th>납품사</th><th>보관위치</th><th>상태</th><th>액션</th>
+        </tr></thead>
+        <tbody>
+          ${items.length===0?`<tr><td colspan="9" class="empty">품목 없음</td></tr>`:
+            items.map(i=>{const st=statusOf(i);const cat=CAT_MAP[i.category];return`
+              <tr>
+                <td class="mono fs12 muted">${esc(i.sku||"—")}</td>
+                <td class="fw600">${esc(i.name)}</td>
+                <td class="fs13 dim">${cat?.icon||""} ${cat?.label||""}</td>
+                <td class="mono fw600 ${i.stock===0?"" :""}" style="color:${i.stock===0?"var(--red)":i.stock<=i.minStock?"var(--amber)":"var(--text)"}">${i.stock} ${i.unit}</td>
+                <td class="mono dim fs13">${i.minStock} ${i.unit}</td>
+                <td class="fs13 dim">${esc(i.supplier||"—")}</td>
+                <td class="fs13 dim">${esc(i.location||"—")}</td>
+                <td><span class="tag ${st.cls}">${st.text}</span></td>
+                <td style="white-space:nowrap">
+                  <button class="btn-icon" onclick="openEditItem('${i.id}')" title="수정">✏️</button>
+                  <button class="btn-icon" onclick="openAddRecord('${i.id}')" title="입출고">📝</button>
+                  <button class="btn-icon" onclick="showItemBarcode('${i.id}')" title="바코드">🏷</button>
+                  ${state.isAdmin?`<button class="btn-icon-danger" onclick="if(confirm('삭제하시겠습니까?'))deleteItem('${i.id}')" title="삭제 (운영자)">🗑</button>`:`<button class="btn-icon" style="opacity:.3;cursor:not-allowed" title="삭제는 운영자만 가능">🗑</button>`}
+                </td>
+              </tr>`}).join("")}
+        </tbody>
+      </table>
+    </div></div>
+  </div>`;
+}
+function openAddItem(){
+  const fa=document.getElementById("item-form-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="item-form">
+    <div style="font-size:14px;font-weight:600;margin-bottom:16px">품목 추가</div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr"><div class="form-group"><label class="form-label">품목코드</label><input class="form-input" id="f-sku" placeholder="RGT-001"></div><div class="form-group"><label class="form-label">품목명 *</label><input class="form-input" id="f-name" placeholder="품목명"></div></div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr"><div class="form-group"><label class="form-label">카테고리 *</label><select class="form-input" id="f-cat" onchange="toggleReagentFields(this.value)">${CATEGORIES.map(c=>`<option value="${c.key}">${c.label}</option>`).join("")}</select></div><div class="form-group"><label class="form-label">현재고 *</label><input class="form-input" type="number" id="f-stock" value="0" min="0"></div><div class="form-group"><label class="form-label">최소재고 *</label><input class="form-input" type="number" id="f-min" value="5" min="0"></div></div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr"><div class="form-group"><label class="form-label">단위</label><select class="form-input" id="f-unit">${UNITS.map(u=>`<option>${u}</option>`).join("")}</select></div><div class="form-group"><label class="form-label">납품사</label><input class="form-input" id="f-sup" placeholder="납품사명"></div></div>
+    <div class="form-group"><label class="form-label">보관위치</label><input class="form-input" id="f-loc" placeholder="냉장고 A-1"></div>
+    <div id="m-reagent-fields" style="display:none">
+      <div class="form-row" style="grid-template-columns:1fr 1fr"><div class="form-group"><label class="form-label">Lot Number</label><input class="form-input" id="f-lot" placeholder="LOT2024001"></div><div class="form-group"><label class="form-label">유효기간</label><input class="form-input" type="date" id="f-exp"></div></div>
+    </div>
+    <div class="form-actions"><button class="btn-outline" onclick="document.getElementById('item-form').remove()">취소</button><button class="btn-primary" onclick="submitAddItem()">추가</button></div>
+  </div>`;
+}
+function submitAddItem(){
+  const name=document.getElementById("f-name")?.value?.trim();if(!name){showToast("품목명을 입력해주세요","error");return}
+  const cat=document.getElementById("f-cat")?.value;
+  addItem({sku:document.getElementById("f-sku")?.value?.trim(),name,category:cat,stock:+document.getElementById("f-stock")?.value||0,minStock:+document.getElementById("f-min")?.value||5,unit:document.getElementById("f-unit")?.value,supplier:document.getElementById("f-sup")?.value?.trim(),location:document.getElementById("f-loc")?.value?.trim(),lotNumber:cat==="reagent"?document.getElementById("f-lot")?.value?.trim():"",expirationDate:cat==="reagent"?document.getElementById("f-exp")?.value:""});
+}
+function openEditItem(id){
+  const item=state.items.find(i=>i.id===id);if(!item)return;
+  const fa=document.getElementById("item-form-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="item-form">
+    <div style="font-size:14px;font-weight:600;margin-bottom:16px">품목 수정</div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr"><div class="form-group"><label class="form-label">품목코드</label><input class="form-input" id="f-sku" value="${esc(item.sku||"")}"></div><div class="form-group"><label class="form-label">품목명 *</label><input class="form-input" id="f-name" value="${esc(item.name)}"></div></div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr"><div class="form-group"><label class="form-label">카테고리</label><select class="form-input" id="f-cat" onchange="toggleReagentFields(this.value)">${CATEGORIES.map(c=>`<option value="${c.key}"${item.category===c.key?" selected":""}>${c.label}</option>`).join("")}</select></div><div class="form-group"><label class="form-label">현재고</label><input class="form-input" type="number" id="f-stock" value="${item.stock}" min="0"></div><div class="form-group"><label class="form-label">최소재고</label><input class="form-input" type="number" id="f-min" value="${item.minStock}" min="0"></div></div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr"><div class="form-group"><label class="form-label">단위</label><select class="form-input" id="f-unit">${UNITS.map(u=>`<option${item.unit===u?" selected":""}>${u}</option>`).join("")}</select></div><div class="form-group"><label class="form-label">납품사</label><input class="form-input" id="f-sup" value="${esc(item.supplier||"")}"></div></div>
+    <div class="form-group"><label class="form-label">보관위치</label><input class="form-input" id="f-loc" value="${esc(item.location||"")}"></div>
+    <div id="m-reagent-fields" style="display:${item.category==="reagent"?"block":"none"}">
+      <div class="form-row" style="grid-template-columns:1fr 1fr"><div class="form-group"><label class="form-label">Lot Number</label><input class="form-input" id="f-lot" value="${esc(item.lotNumber||"")}"></div><div class="form-group"><label class="form-label">유효기간</label><input class="form-input" type="date" id="f-exp" value="${item.expirationDate||""}"></div></div>
+    </div>
+    <div class="form-actions"><button class="btn-outline" onclick="document.getElementById('item-form').remove()">취소</button><button class="btn-primary" onclick="submitEditItem('${id}')">저장</button></div>
+  </div>`;
+}
+function submitEditItem(id){
+  const name=document.getElementById("f-name")?.value?.trim();if(!name){showToast("품목명을 입력해주세요","error");return}
+  const cat=document.getElementById("f-cat")?.value;
+  updateItem(id,{sku:document.getElementById("f-sku")?.value?.trim(),name,category:cat,stock:+document.getElementById("f-stock")?.value||0,minStock:+document.getElementById("f-min")?.value||5,unit:document.getElementById("f-unit")?.value,supplier:document.getElementById("f-sup")?.value?.trim(),location:document.getElementById("f-loc")?.value?.trim(),lotNumber:cat==="reagent"?document.getElementById("f-lot")?.value?.trim():"",expirationDate:cat==="reagent"?document.getElementById("f-exp")?.value:""});
+}
+function openAddRecord(itemId){
+  const item=state.items.find(i=>i.id===itemId);if(!item)return;
+  const fa=document.getElementById("item-form-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="item-form">
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px">입출고 기록</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:16px">${esc(item.name)} · 현재고: ${item.stock} ${item.unit}</div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="form-group"><label class="form-label">유형</label><select class="form-input" id="r-type" onchange="toggleClientField()"><option value="out">출고</option><option value="in">입고</option><option value="return">반품</option><option value="dispose">폐기</option></select></div>
+      <div class="form-group"><label class="form-label">수량</label><input class="form-input" type="number" id="r-qty" value="1" min="1"></div>
+      <div class="form-group"><label class="form-label">날짜</label><input class="form-input" type="date" id="r-date" value="${today()}"></div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
+      <div class="form-group" id="r-client-wrap"><label class="form-label">거래처 (출고처)</label><select class="form-input" id="r-client"><option value="">-- 선택 --</option>${state.clients.map(c=>`<option value="${c.id}">${esc(c.name)}${c.dept?" ("+esc(c.dept)+")":""}</option>`).join("")}</select></div>
+      <div class="form-group"><label class="form-label">담당자</label><input class="form-input" id="r-mgr" placeholder="담당자명"></div>
+    </div>
+    <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="r-note" placeholder="(선택)"></div>
+    <div class="form-actions"><button class="btn-outline" onclick="document.getElementById('item-form').remove()">취소</button><button class="btn-primary" onclick="submitRecord('${itemId}')">저장</button></div>
+  </div>`;
+}
+function submitRecord(itemId){
+  const qty=+document.getElementById("r-qty")?.value;if(!qty||qty<=0){showToast("수량을 입력해주세요","error");return}
+  const type=document.getElementById("r-type")?.value;
+  const rec={itemId,type,qty,date:document.getElementById("r-date")?.value||today(),manager:document.getElementById("r-mgr")?.value?.trim(),note:document.getElementById("r-note")?.value?.trim()};
+  if(type==="out"){const cid=document.getElementById("r-client")?.value;if(cid)rec.clientId=cid;}
+  addRecord(rec);
+}
+
+// ═══════════════════════════════════════════
+//  RECORDS
+// ═══════════════════════════════════════════
+function renderRecords(el){
+  const im=itemMap();const cm=clientMap();
+  const typeLabel={in:"입고",out:"출고",return:"반품",dispose:"폐기"};
+  const typeColor={in:"tag-blue",out:"tag-red",return:"tag-green",dispose:"tag-amber"};
+  let recs=state.records;
+  if(state.filter!=="all")recs=recs.filter(r=>r.type===state.filter);
+  if(state.recordSearch)recs=recs.filter(r=>{const item=im[r.itemId];const client=cm[r.clientId];return(item?.name||"").toLowerCase().includes(state.recordSearch.toLowerCase())||(r.manager||"").toLowerCase().includes(state.recordSearch.toLowerCase())||(client?.name||"").toLowerCase().includes(state.recordSearch.toLowerCase())});
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="page-header">
+      <h1>📝 입출고 기록</h1>
+      <button class="btn-primary" onclick="openGlobalRecord()">+ 기록 추가</button>
+    </div>
+    <div class="filters">
+      ${[{key:"all",label:"전체"},{key:"in",label:"입고"},{key:"out",label:"출고"},{key:"return",label:"반품"},{key:"dispose",label:"폐기"}].map(f=>`<button class="filter-btn ${state.filter===f.key?"active":""}" onclick="setFilter('${f.key}')">${f.label}</button>`).join("")}
+      <input class="search-input" placeholder="품목명, 담당자 검색..." value="${esc(state.recordSearch)}" oninput="setRecordSearch(this.value)">
+    </div>
+    <div id="record-form-area"></div>
+    <div class="table-wrap"><div class="table-scroll">
+      <table>
+        <thead><tr><th>날짜</th><th>품목명</th><th>유형</th><th>수량</th><th>거래처</th><th>담당자</th><th>액션</th></tr></thead>
+        <tbody>
+          ${recs.length===0?`<tr><td colspan="7" class="empty">기록 없음</td></tr>`:
+            recs.map(r=>{const item=im[r.itemId];const client=cm[r.clientId];return`
+              <tr>
+                <td class="mono fs12 dim">${r.date||"—"}</td>
+                <td class="fw500">${esc(item?.name||"(삭제됨)")}</td>
+                <td><span class="tag ${typeColor[r.type]||"tag-blue"}">${typeLabel[r.type]||r.type}</span></td>
+                <td class="mono fw600">${r.qty} ${item?.unit||""}</td>
+                <td class="fs13">${r.clientId?`<span class="clickable fw500" style="color:var(--accent)" onclick="navigate('clients');setTimeout(()=>showClientDetail('${r.clientId}'),100)">${esc(client?.name||"(삭제됨)")}${client?.dept?` <span class="fs11 dim">${esc(client.dept)}</span>`:""}</span>`:`<span class="muted">—</span>`}</td>
+                <td class="fs13 dim">${esc(r.manager||"—")}</td>
+                <td style="white-space:nowrap">
+                  ${state.isAdmin?`<button class="btn-icon-danger" onclick="if(confirm('이 기록을 삭제하시겠습니까? 재고가 원복됩니다.'))deleteRecord('${r.id}')" title="삭제 (운영자)">🗑</button>`:`<button class="btn-icon" style="opacity:.3;cursor:not-allowed" title="삭제는 운영자만 가능">🗑</button>`}
+                </td>
+              </tr>`}).join("")}
+        </tbody>
+      </table>
+    </div></div>
+  </div>`;
+}
+function openGlobalRecord(){
+  const fa=document.getElementById("record-form-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="rec-form">
+    <div style="font-size:14px;font-weight:600;margin-bottom:16px">입출고 기록 추가</div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
+      <div class="form-group"><label class="form-label">품목 선택 *</label><select class="form-input" id="gr-item"><option value="">-- 품목 선택 --</option>${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (현재: ${i.stock} ${i.unit})</option>`).join("")}</select></div>
+      <div class="form-group"><label class="form-label">유형</label><select class="form-input" id="gr-type" onchange="toggleClientField()"><option value="out">출고</option><option value="in">입고</option><option value="return">반품</option><option value="dispose">폐기</option></select></div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="form-group"><label class="form-label">수량 *</label><input class="form-input" type="number" id="gr-qty" value="1" min="1"></div>
+      <div class="form-group"><label class="form-label">날짜</label><input class="form-input" type="date" id="gr-date" value="${today()}"></div>
+      <div class="form-group"><label class="form-label">담당자</label><input class="form-input" id="gr-mgr" placeholder="담당자명"></div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
+      <div class="form-group" id="gr-client-wrap"><label class="form-label">거래처 (출고처)</label><select class="form-input" id="gr-client"><option value="">-- 선택 --</option>${state.clients.map(c=>`<option value="${c.id}">${esc(c.name)}${c.dept?" ("+esc(c.dept)+")":""}</option>`).join("")}</select></div>
+      <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="gr-note" placeholder="(선택)"></div>
+    </div>
+    <div class="form-actions"><button class="btn-outline" onclick="document.getElementById('rec-form').remove()">취소</button><button class="btn-primary" onclick="submitGlobalRecord()">저장</button></div>
+  </div>`;
+}
+function submitGlobalRecord(){
+  const itemId=document.getElementById("gr-item")?.value;if(!itemId){showToast("품목을 선택해주세요","error");return}
+  const qty=+document.getElementById("gr-qty")?.value;if(!qty||qty<=0){showToast("수량을 입력해주세요","error");return}
+  const type=document.getElementById("gr-type")?.value;
+  const rec={itemId,type,qty,date:document.getElementById("gr-date")?.value||today(),manager:document.getElementById("gr-mgr")?.value?.trim(),note:document.getElementById("gr-note")?.value?.trim()||""};
+  if(type==="out"){const cid=document.getElementById("gr-client")?.value;if(cid)rec.clientId=cid;}
+  addRecord(rec);
+}
+
+
+// ═══════════════════════════════════════════
+//  CLIENTS (거래처 관리)
+// ═══════════════════════════════════════════
+function renderClients(el){
+  const im=itemMap();const cm=clientMap();
+  const typeLabel={in:"입고",out:"출고",return:"반품",dispose:"폐기"};
+  if(state.clientDetail){
+    const client=state.clients.find(c=>c.id===state.clientDetail);
+    if(!client){state.clientDetail=null;renderClients(el);return;}
+    const recs=state.records.filter(r=>r.clientId===client.id).sort((a,b)=>b.date.localeCompare(a.date));
+    const totalQty=recs.reduce((a,r)=>a+r.qty,0);
+    const byItem={};
+    recs.forEach(r=>{
+      if(!byItem[r.itemId])byItem[r.itemId]={id:r.itemId,name:im[r.itemId]?.name||"(삭제됨)",unit:im[r.itemId]?.unit||"",qty:0,count:0};
+      byItem[r.itemId].qty+=r.qty;byItem[r.itemId].count++;
+    });
+    const itemRank=Object.values(byItem).sort((a,b)=>b.qty-a.qty);
+    el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+      <div style="margin-bottom:20px">
+        <button class="btn-outline" onclick="closeClientDetail()" style="margin-bottom:16px">← 거래처 목록</button>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:28px">🏥</span>
+          <div>
+            <h1 style="font-size:22px;font-weight:700;margin:0">${esc(client.name)}</h1>
+            ${client.dept?`<span class="tag tag-blue" style="margin-top:4px">${esc(client.dept)}</span>`:""}
+          </div>
+        </div>
+      </div>
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card stat-card"><div class="label">총 출고 건수</div><div class="value">${fmt(recs.length)}<span class="unit">건</span></div></div>
+        <div class="card stat-card"><div class="label">총 출고 수량</div><div class="value">${fmt(totalQty)}<span class="unit">개</span></div></div>
+        <div class="card stat-card"><div class="label">납품 품목 수</div><div class="value">${fmt(itemRank.length)}<span class="unit">종</span></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="section-header" style="padding:0 0 14px;border:none;margin-bottom:8px">거래처 정보</div>
+          <div style="font-size:13px;line-height:2.2;color:var(--text-dim)">
+            <div><strong style="color:var(--text)">납품처:</strong> ${esc(client.dept||"—")}</div>
+            <div><strong style="color:var(--text)">연락처:</strong> ${client.phone?`<a href="tel:${client.phone}" style="color:var(--accent);text-decoration:none">${esc(client.phone)}</a>`:"—"}</div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:8px">
+            <button class="btn-outline btn-sm" onclick="openEditClient('${client.id}')">✏️ 수정</button>
+            ${state.isAdmin?`<button class="btn-danger btn-sm" onclick="deleteClient('${client.id}')">🗑 삭제</button>`:""}
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header" style="padding:0 0 14px;border:none;margin-bottom:8px">품목별 출고 현황</div>
+          ${itemRank.length===0?`<div class="empty" style="padding:20px">출고 기록 없음</div>`:
+            itemRank.slice(0,8).map(r=>`
+            <div class="short-row">
+              <span class="short-dot" style="background:var(--accent)"></span>
+              <span class="fs13 fw500" style="flex:1">${esc(r.name)}</span>
+              <span class="fs12 mono dim">${r.count}건</span>
+              <span class="fs12 mono fw600" style="color:var(--accent)">${r.qty} ${r.unit}</span>
+            </div>`).join("")}
+        </div>
+      </div>
+      <div id="client-edit-area"></div>
+      <div class="table-wrap">
+        <div class="section-header">출고 이력 (${recs.length}건)</div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>날짜</th><th>품목명</th><th>유형</th><th>수량</th><th>담당자</th><th>메모</th></tr></thead>
+          <tbody>
+            ${recs.length===0?`<tr><td colspan="6" class="empty">출고 기록 없음</td></tr>`:
+              recs.map(r=>{const item=im[r.itemId];return`
+              <tr>
+                <td class="mono fs12 dim">${r.date||"—"}</td>
+                <td class="fw500">${esc(item?.name||"(삭제됨)")}</td>
+                <td><span class="tag tag-red">${typeLabel[r.type]||r.type}</span></td>
+                <td class="mono fw600">${r.qty} ${item?.unit||""}</td>
+                <td class="fs13 dim">${esc(r.manager||"—")}</td>
+                <td class="fs13 muted">${esc(r.note||"—")}</td>
+              </tr>`}).join("")}
+          </tbody>
+        </table></div>
+      </div>
+    </div>`;
+    return;
+  }
+  const cStats=getClientStats();
+  let clients=cStats;
+  if(state.clientSearch)clients=clients.filter(c=>(c.name+c.dept).toLowerCase().includes(state.clientSearch.toLowerCase()));
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="page-header">
+      <h1>🏥 거래처 관리</h1>
+      <button class="btn-primary" onclick="openAddClient()">+ 거래처 추가</button>
+    </div>
+    <div class="filters">
+      <input class="search-input" placeholder="거래처명, 납품처 검색..." value="${esc(state.clientSearch)}" oninput="setClientSearch(this.value)">
+    </div>
+    <div id="client-form-area"></div>
+    <div class="table-wrap"><div class="table-scroll">
+      <table>
+        <thead><tr><th>거래처명</th><th>납품처</th><th>연락처</th><th>출고 건수</th><th>총 출고량</th><th>최근 출고</th><th>액션</th></tr></thead>
+        <tbody>
+          ${clients.length===0?`<tr><td colspan="7" class="empty">거래처 없음</td></tr>`:
+            clients.map(c=>`
+              <tr class="clickable" onclick="showClientDetail('${c.id}')" style="cursor:pointer">
+                <td class="fw600">🏥 ${esc(c.name)}</td>
+                <td class="fs13">${esc(c.dept||"—")}</td>
+                <td class="fs13 dim">${c.phone?`<a href="tel:${c.phone}" style="color:var(--accent);text-decoration:none" onclick="event.stopPropagation()">${esc(c.phone)}</a>`:"—"}</td>
+                <td class="mono fw500">${c.recordCount}건</td>
+                <td class="mono fw600" style="color:var(--accent)">${fmt(c.totalQty)}</td>
+                <td class="mono fs12 dim">${c.lastDate}</td>
+                <td style="white-space:nowrap" onclick="event.stopPropagation()">
+                  <button class="btn-icon" onclick="openEditClient('${c.id}')" title="수정">✏️</button>
+                  ${state.isAdmin?`<button class="btn-icon-danger" onclick="deleteClient('${c.id}')" title="삭제 (운영자)">🗑</button>`:`<button class="btn-icon" style="opacity:.3;cursor:not-allowed" title="삭제는 운영자만 가능">🗑</button>`}
+                </td>
+              </tr>`).join("")}
+        </tbody>
+      </table>
+    </div></div>
+  </div>`;
+}
+function openAddClient(){
+  const fa=document.getElementById("client-form-area")||document.getElementById("client-edit-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="client-form">
+    <div style="font-size:14px;font-weight:600;margin-bottom:16px">거래처 추가</div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="form-group"><label class="form-label">거래처명 *</label><input class="form-input" id="cf-name" placeholder="서울대학교병원"></div>
+      <div class="form-group"><label class="form-label">납품처</label><input class="form-input" id="cf-dept" placeholder="병리과, 수술실 등"></div>
+      <div class="form-group"><label class="form-label">연락처</label><input class="form-input" id="cf-phone" placeholder="02-1234-5678"></div>
+    </div>
+    <div class="form-actions"><button class="btn-outline" onclick="document.getElementById('client-form').remove()">취소</button><button class="btn-primary" onclick="submitAddClient()">추가</button></div>
+  </div>`;
+}
+function submitAddClient(){
+  const name=document.getElementById("cf-name")?.value?.trim();if(!name){showToast("거래처명을 입력해주세요","error");return}
+  addClient({name,dept:document.getElementById("cf-dept")?.value?.trim()||"",phone:document.getElementById("cf-phone")?.value?.trim()||""});
+}
+function openEditClient(id){
+  const client=state.clients.find(c=>c.id===id);if(!client)return;
+  const fa=document.getElementById("client-form-area")||document.getElementById("client-edit-area");if(!fa)return;
+  fa.innerHTML=`<div class="inline-form" id="client-form">
+    <div style="font-size:14px;font-weight:600;margin-bottom:16px">거래처 수정</div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="form-group"><label class="form-label">거래처명 *</label><input class="form-input" id="cf-name" value="${esc(client.name)}"></div>
+      <div class="form-group"><label class="form-label">납품처</label><input class="form-input" id="cf-dept" value="${esc(client.dept||"")}"></div>
+      <div class="form-group"><label class="form-label">연락처</label><input class="form-input" id="cf-phone" value="${esc(client.phone||"")}"></div>
+    </div>
+    <div class="form-actions"><button class="btn-outline" onclick="document.getElementById('client-form').remove()">취소</button><button class="btn-primary" onclick="submitEditClient('${id}')">저장</button></div>
+  </div>`;
+}
+function submitEditClient(id){
+  const name=document.getElementById("cf-name")?.value?.trim();if(!name){showToast("거래처명을 입력해주세요","error");return}
+  updateClient(id,{name,dept:document.getElementById("cf-dept")?.value?.trim()||"",phone:document.getElementById("cf-phone")?.value?.trim()||""});
+}
+
+// ═══════════════════════════════════════════
+//  ORDERS
+// ═══════════════════════════════════════════
+function renderOrders(el,stats){
+  const im=itemMap();const pending=state.orders.filter(o=>o.status!=="received");const done=state.orders.filter(o=>o.status==="received");
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="page-header"><h1>🔔 발주 / 알림</h1><button class="btn-primary" onclick="toggleOrderForm()">+ 발주 등록</button></div>
+    <div id="order-form-area"></div>
+    ${stats.expiryAlert.length>0?`<div class="alert-box"><div class="alert-title">⚠️ 유통기한 경고</div>${stats.expiryAlert.map(i=>`<div class="alert-item"><span class="alert-dot" style="background:${i.daysLeft<=0?"var(--red)":"var(--amber)"}"></span><div class="alert-info"><div class="name">${esc(i.name)}</div><span class="detail">${i.expirationDate} · ${i.daysLeft<=0?"만료됨":`${i.daysLeft}일 남음`}</span></div><span class="tag ${i.daysLeft<=0?"tag-red":"tag-amber"}">${i.daysLeft<=0?"만료":"D-"+i.daysLeft}</span></div>`).join("")}</div>`:""}
+    ${stats.shortItems.length>0?`<div class="alert-box"><div class="alert-title">📦 재고 부족 발주 필요</div>${stats.shortItems.map(i=>`<div class="alert-item"><span class="alert-dot" style="background:${i.stock===0?"var(--red)":"var(--amber)"}"></span><div class="alert-info"><div class="name">${esc(i.name)}</div><span class="detail">현재 ${i.stock} / 최소 ${i.minStock} ${i.unit}</span></div><button class="btn-sm btn-primary" onclick="quickOrder('${i.id}',${Math.max(1,i.minStock-i.stock)})">즉시 발주</button></div>`).join("")}</div>`:""}
+    <div class="table-wrap" style="margin-bottom:16px">
+      <div class="section-header">진행 중 발주 (${pending.length}건)</div>
+      <div class="table-scroll"><table><thead><tr><th>날짜</th><th>품목</th><th>수량</th><th>상태</th><th>메모</th><th>액션</th></tr></thead>
+      <tbody>${pending.length===0?`<tr><td colspan="6" class="empty">진행 중인 발주 없음</td></tr>`:pending.map(o=>{const item=im[o.itemId];const st=ORDER_STATUS[o.status];return`<tr><td class="mono fs12 dim">${o.date}</td><td class="fw500">${esc(item?.name||"(삭제됨)")}</td><td class="mono">${o.qty} ${item?.unit||""}</td><td><span class="tag" style="background:${st?.color}22;color:${st?.color}">${st?.label||o.status}</span></td><td class="dim fs13">${esc(o.note||"—")}</td><td>${st?.next?`<button class="btn-sm btn-primary" onclick="advanceOrder('${o.id}')">→ ${ORDER_STATUS[st.next]?.label}</button>`:""}</td></tr>`;}).join("")}</tbody></table></div></div>
+    ${done.length>0?`<div class="table-wrap"><div class="section-header">입고 완료 (${done.length}건)</div><div class="table-scroll"><table><thead><tr><th>날짜</th><th>품목</th><th>수량</th><th>상태</th><th>메모</th></tr></thead><tbody>${done.slice(0,10).map(o=>{const item=im[o.itemId];return`<tr><td class="mono fs12 dim">${o.date}</td><td class="fw500">${esc(item?.name||"(삭제됨)")}</td><td class="mono">${o.qty} ${item?.unit||""}</td><td><span class="tag tag-green">입고완료</span></td><td class="dim fs13">${esc(o.note||"—")}</td></tr>`;}).join("")}</tbody></table></div></div>`:""}
+  </div>`;
+  if(state.showForm){
+    const oa=document.getElementById("order-form-area");
+    if(oa)oa.innerHTML=`<div class="inline-form" id="order-form">
+      <div style="font-size:14px;font-weight:600;margin-bottom:16px">발주 등록</div>
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="form-group"><label class="form-label">품목 선택</label><select class="form-input" id="of-item" onchange="onOrderItemChange()">${state.items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("")}</select></div>
+        <div class="form-group"><label class="form-label">발주 수량</label><input class="form-input" type="number" id="of-qty" value="1" min="1"></div>
+        <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="of-note" placeholder="긴급발주 등"></div>
+      </div>
+      <div class="form-actions"><button class="btn-outline" onclick="toggleOrderForm()">취소</button><button class="btn-primary" onclick="submitOrder()">발주 등록</button></div>
+    </div>`;
+  }
+}
+function toggleOrderForm(){state.showForm=!state.showForm;render()}
+function onOrderItemChange(){const sel=document.getElementById("of-item");const item=state.items.find(i=>i.id===sel.value);if(item)document.getElementById("of-qty").value=Math.max(1,item.minStock-item.stock)}
+function submitOrder(){const itemId=document.getElementById("of-item").value;const qty=+document.getElementById("of-qty").value;const note=document.getElementById("of-note").value;if(!itemId||qty<=0)return;addOrder({itemId,qty,note});state.showForm=false}
+function quickOrder(itemId,qty){addOrder({itemId,qty,note:"자동 발주 (재고 부족)"})}
+
+// ═══════════════════════════════════════════
+//  ANALYTICS (운영자 전용)
+// ═══════════════════════════════════════════
+function renderAnalytics(el){
+  if(!state.isAdmin){
+    el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+      <div class="lock-screen">
+        <div class="lock-icon">🔐</div>
+        <div class="lock-title">운영자 전용 페이지</div>
+        <div class="lock-sub">분석 리포트는 운영자만 열람할 수 있습니다</div>
+        <button class="btn-primary" onclick="showAdminLogin()">운영자 로그인</button>
+      </div>
+    </div>`;return;
+  }
+  const tabs=[{key:"monthly",label:"📅 월별"},{key:"quarterly",label:"📆 분기별"},{key:"yearly",label:"🗓 연도별"},{key:"items",label:"📦 품목별"}];
+  const filterOptions=[{value:"all",label:"전체 품목"},...state.items.map(i=>({value:i.id,label:i.name}))];
+  let content="";
+  if(state.analyticsTab==="monthly"){
+    const monthly=getMonthlyData(12);
+    const fc=getForecast(monthly,3);
+    const chartData=[...monthly,...(fc.forecasts||[])];
+    const totalIn=monthly.reduce((a,d)=>a+d.in,0);
+    const totalOut=monthly.reduce((a,d)=>a+d.out,0);
+    const avgOut=(totalOut/monthly.filter(d=>d.out>0).length||0);
+    const trend=fc.slope>0.5?"up":fc.slope<-0.5?"down":"flat";
+    const trendText=trend==="up"?`↑ 출고 증가 추세 (+${fc.slope.toFixed(1)}/월)`:trend==="down"?`↓ 출고 감소 추세 (${fc.slope.toFixed(1)}/월)`:`→ 출고 안정적`;
+    const trendCls=trend==="up"?"trend-up":trend==="down"?"trend-down":"trend-flat";
+    content=`
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">12개월 총 입고</div><div class="kpi-value">${fmt(totalIn)}</div><div class="kpi-sub">수량 합계</div></div>
+        <div class="kpi-card"><div class="kpi-label">12개월 총 출고</div><div class="kpi-value">${fmt(totalOut)}</div><div class="kpi-sub">수량 합계</div></div>
+        <div class="kpi-card"><div class="kpi-label">월 평균 출고</div><div class="kpi-value">${Math.round(avgOut)}</div><div class="kpi-sub">활동월 기준</div></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">월별 입출고 현황 (최근 12개월 + 예측 3개월)</div>
+        <div class="trend-badge ${trendCls}">${trendText}</div>
+        ${renderBarChart(chartData)}
+      </div>
+      <div class="forecast-section">
+        <div class="forecast-title">🔮 향후 3개월 출고 전망 (선형 회귀 예측)</div>
+        <div class="forecast-grid">
+          ${(fc.forecasts||[]).map(f=>`
+            <div class="forecast-card">
+              <div class="fc-label">${f.year}년 ${f.month}월</div>
+              <div class="fc-value">${fmt(f.out)}</div>
+              <div class="fc-unit">예상 출고량</div>
+            </div>`).join("")}
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:14px;line-height:1.7">
+          ※ 선형 회귀 분석 기반 예측입니다. 과거 12개월 출고 데이터를 기반으로 추세를 계산하며, 실제 값과 차이가 있을 수 있습니다.<br>
+          경향성(기울기): <strong>${fc.slope?.toFixed(2)||0}</strong> / 기저값: <strong>${fc.intercept?.toFixed(1)||0}</strong>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="section-header">월별 상세 데이터</div>
+        <div class="table-scroll"><table><thead><tr><th>연월</th><th>입고</th><th>출고</th><th>순증감</th></tr></thead>
+        <tbody>${monthly.map(d=>{const diff=d.in-d.out;return`<tr><td class="mono fw500">${d.year}년 ${d.month}월</td><td class="mono" style="color:var(--accent)">${d.in}</td><td class="mono" style="color:var(--red)">${d.out}</td><td class="mono fw600" style="color:${diff>=0?"var(--green)":"var(--red)"}">${diff>=0?"+":""}${diff}</td></tr>`;}).join("")}</tbody></table></div>
+      </div>`;
+  }else if(state.analyticsTab==="quarterly"){
+    const quarterly=getQuarterlyData();
+    const totalIn=quarterly.reduce((a,d)=>a+d.in,0);const totalOut=quarterly.reduce((a,d)=>a+d.out,0);
+    content=`
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">전체 입고</div><div class="kpi-value">${fmt(totalIn)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">전체 출고</div><div class="kpi-value">${fmt(totalOut)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">분기 수</div><div class="kpi-value">${quarterly.length}</div></div>
+      </div>
+      <div class="chart-box"><div class="chart-title">분기별 입출고 현황</div>${renderBarChart(quarterly)}</div>
+      <div class="table-wrap"><div class="section-header">분기별 상세 데이터</div>
+        <div class="table-scroll"><table><thead><tr><th>분기</th><th>입고</th><th>출고</th><th>순증감</th></tr></thead>
+        <tbody>${quarterly.map(d=>{const diff=d.in-d.out;return`<tr><td class="fw500">${d.label}</td><td class="mono" style="color:var(--accent)">${d.in}</td><td class="mono" style="color:var(--red)">${d.out}</td><td class="mono fw600" style="color:${diff>=0?"var(--green)":"var(--red)"}">${diff>=0?"+":""}${diff}</td></tr>`;}).join("")}</tbody></table></div></div>`;
+  }else if(state.analyticsTab==="yearly"){
+    const yearly=getYearlyData();
+    const totalIn=yearly.reduce((a,d)=>a+d.in,0);const totalOut=yearly.reduce((a,d)=>a+d.out,0);
+    content=`
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">전체 입고</div><div class="kpi-value">${fmt(totalIn)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">전체 출고</div><div class="kpi-value">${fmt(totalOut)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">데이터 기간</div><div class="kpi-value">${yearly.length}<span style="font-size:14px;font-weight:400">년</span></div></div>
+      </div>
+      <div class="chart-box"><div class="chart-title">연도별 입출고 현황</div>${renderBarChart(yearly)}</div>
+      <div class="table-wrap"><div class="section-header">연도별 상세 데이터</div>
+        <div class="table-scroll"><table><thead><tr><th>연도</th><th>입고</th><th>출고</th><th>순증감</th></tr></thead>
+        <tbody>${yearly.map(d=>{const diff=d.in-d.out;return`<tr><td class="fw500">${d.label}</td><td class="mono" style="color:var(--accent)">${d.in}</td><td class="mono" style="color:var(--red)">${d.out}</td><td class="mono fw600" style="color:${diff>=0?"var(--green)":"var(--red)"}">${diff>=0?"+":""}${diff}</td></tr>`;}).join("")}</tbody></table></div></div>`;
+  }else if(state.analyticsTab==="items"){
+    const ranking=getItemRanking();
+    const maxT=Math.max(...ranking.map(r=>r.total),1);
+    content=`
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">활동 품목 수</div><div class="kpi-value">${ranking.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">전체 입출고 건수</div><div class="kpi-value">${fmt(state.records.length)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">전체 처리 수량</div><div class="kpi-value">${fmt(state.records.reduce((a,r)=>a+r.qty,0))}</div></div>
+      </div>
+      <div class="table-wrap"><div class="section-header">품목별 활동 순위</div>
+        <div class="table-scroll"><table><thead><tr><th>순위</th><th>품목명</th><th>입고</th><th>출고</th><th>총 수량</th><th>활동 비중</th></tr></thead>
+        <tbody>${ranking.map((r,idx)=>{const pct=Math.round((r.total/maxT)*100);return`<tr><td class="mono fw700 muted">${idx+1}</td><td class="fw500">${esc(r.name)}</td><td class="mono" style="color:var(--accent)">${r.in}</td><td class="mono" style="color:var(--red)">${r.out}</td><td class="mono fw600">${r.total}</td><td style="min-width:120px"><div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:${pct}%"></div></div><span class="mono fs11 muted">${pct}%</span></div></td></tr>`;}).join("")}</tbody></table></div></div>`;
+  }
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="page-header">
+      <h1>📈 분석 리포트</h1>
+      <button class="btn-outline" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+      <div class="analytics-tabs" style="margin-bottom:0">
+        ${tabs.map(t=>`<button class="analytics-tab ${state.analyticsTab===t.key?"active":""}" onclick="setAnalyticsTab('${t.key}')">${t.label}</button>`).join("")}
+      </div>
+      ${state.analyticsTab!=="items"?`
+        <div style="margin-left:auto">
+          <select class="search-input" style="max-width:200px" onchange="setAnalyticsFilter(this.value)">
+            ${filterOptions.map(o=>`<option value="${o.value}"${state.analyticsFilter===o.value?" selected":""}>${esc(o.label)}</option>`).join("")}
+          </select>
+        </div>`:""}
+    </div>
+    ${content}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════
+function renderSettings(el){
+  if(!state.isAdmin){
+    el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+      <div class="lock-screen">
+        <div class="lock-icon">🔐</div>
+        <div class="lock-title">운영자 전용 페이지</div>
+        <div class="lock-sub">DB 설정은 운영자만 접근할 수 있습니다</div>
+        <button class="btn-primary" onclick="showAdminLogin()">운영자 로그인</button>
+      </div>
+    </div>`;return;
+  }
+  const cfg=getSavedFirebaseConfig()||{};
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <h1 class="page-title">⚙️ DB 설정 (운영자)</h1>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span class="db-dot" style="width:10px;height:10px;border-radius:50%;background:${dbMode==="online"?"var(--green)":dbMode==="error"?"var(--red)":"var(--amber)"}"></span>
+        <span style="font-size:15px;font-weight:600">${dbMode==="online"?"Firebase 실시간 동기화 중":dbMode==="error"?"Firebase 연결 오류":"로컬 저장 모드"}</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-dim);line-height:1.7">${dbMode==="local"?"현재 이 브라우저에만 저장됩니다. Firebase 연결 시 모든 기기에서 실시간 공유가 가능합니다.":dbMode==="online"?"모든 변경사항이 실시간 동기화됩니다.":"연결 오류 — 설정을 확인해 주세요."}</p>
+      ${dbMode==="online"?`<button class="btn-danger btn-sm" style="margin-top:14px" onclick="disconnectFirebase()">연결 해제 (로컬 모드)</button>`:""}
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="settings-section">
+        <h3>Firebase 연결 설정</h3>
+        <div class="settings-hint">
+          Firebase Console → 프로젝트 설정 → 일반 → 내 앱 → SDK 구성에서 정보를 가져오세요.<br>
+          <a href="https://console.firebase.google.com" target="_blank">Firebase Console 열기 ↗</a>
+        </div>
+        <div class="form-group"><label class="form-label">API Key</label><input class="form-input" id="fb-apiKey" value="${esc(cfg.apiKey||"")}" placeholder="AIzaSy..."></div>
+        <div class="form-group"><label class="form-label">Auth Domain</label><input class="form-input" id="fb-authDomain" value="${esc(cfg.authDomain||"")}" placeholder="your-project.firebaseapp.com"></div>
+        <div class="form-group"><label class="form-label">Database URL</label><input class="form-input" id="fb-databaseURL" value="${esc(cfg.databaseURL||"")}" placeholder="https://your-project-default-rtdb.firebaseio.com"></div>
+        <div class="form-group"><label class="form-label">Project ID</label><input class="form-input" id="fb-projectId" value="${esc(cfg.projectId||"")}" placeholder="your-project-id"></div>
+        <div class="form-row" style="grid-template-columns:1fr 1fr">
+          <div class="form-group"><label class="form-label">Storage Bucket</label><input class="form-input" id="fb-storageBucket" value="${esc(cfg.storageBucket||"")}" placeholder="your-project.appspot.com"></div>
+          <div class="form-group"><label class="form-label">App ID</label><input class="form-input" id="fb-appId" value="${esc(cfg.appId||"")}" placeholder="1:123456:web:abc123"></div>
+        </div>
+        <div class="form-actions" style="justify-content:space-between;margin-top:16px">
+          <button class="btn-outline" onclick="pasteFirebaseConfig()" style="font-size:13px">📋 JSON 붙여넣기</button>
+          <button class="btn-primary" onclick="connectFromSettings()">연결하기</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="settings-section" style="margin-bottom:0">
+        <h3>운영자 비밀번호 변경</h3>
+        <div class="settings-hint">기본 비밀번호: <strong>labro2024</strong> — 보안을 위해 변경을 권장합니다.</div>
+        <button class="btn-outline" onclick="showChangePwModal()">🔑 비밀번호 변경</button>
+      </div>
+    </div>
+  </div>`;
+}
+function connectFromSettings(){
+  const get=id=>document.getElementById(id)?.value?.trim()||"";
+  const cfg={apiKey:get("fb-apiKey"),authDomain:get("fb-authDomain"),databaseURL:get("fb-databaseURL"),projectId:get("fb-projectId"),storageBucket:get("fb-storageBucket"),appId:get("fb-appId")};
+  if(!cfg.apiKey||!cfg.databaseURL){showToast("API Key와 Database URL은 필수입니다","error");return}
+  connectFirebase(cfg);
+}
+function pasteFirebaseConfig(){
+  const raw=prompt("Firebase config JSON을 붙여넣으세요:");if(!raw)return;
+  try{
+    const cleaned=raw.replace(/(['"])?(\w+)(['"])?\s*:/g,'"$2":').replace(/'/g,'"').replace(/,\s*}/g,"}");
+    const cfg=JSON.parse(cleaned);
+    if(cfg.apiKey)document.getElementById("fb-apiKey").value=cfg.apiKey;
+    if(cfg.authDomain)document.getElementById("fb-authDomain").value=cfg.authDomain;
+    if(cfg.databaseURL)document.getElementById("fb-databaseURL").value=cfg.databaseURL;
+    if(cfg.projectId)document.getElementById("fb-projectId").value=cfg.projectId;
+    if(cfg.storageBucket)document.getElementById("fb-storageBucket").value=cfg.storageBucket;
+    if(cfg.appId)document.getElementById("fb-appId").value=cfg.appId;
+    showToast("Config 값이 입력되었습니다. '연결하기'를 눌러주세요");
+  }catch(e){showToast("JSON 파싱 실패","error")}
+}
+
+// ═══════════════════════════════════════════
+//  BARCODE SYSTEM
+// ═══════════════════════════════════════════
+let barcodeTab="generate"; // generate | scan | print
+let scannerStream=null;
+let scannerInterval=null;
+let scanResult=null;
+
+function setBarcodeTab(t){
+  stopScanner();
+  barcodeTab=t;scanResult=null;render();
+  if(t==="scan")setTimeout(()=>startScanner(),300);
+  if(t==="generate")setTimeout(()=>renderAllBarcodes(),100);
+  if(t==="print")setTimeout(()=>renderPrintBarcodes(),100);
+}
+
+function renderAllBarcodes(){
+  state.items.forEach(item=>{
+    const code=item.sku||item.id;
+    generateQRCode(`bc-${item.id}`,code);
+  });
+}
+
+function generateQRCode(containerId,value){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  el.innerHTML="";
+  try{
+    if(typeof QRCode!=="undefined"){
+      new QRCode(el,{text:value,width:120,height:120,colorDark:"#1e293b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+    }else{
+      el.innerHTML=`<span style="font-size:10px;color:var(--amber)">QR 라이브러리 로딩 중...</span>`;
+      setTimeout(()=>generateQRCode(containerId,value),500);
+    }
+  }catch(e){
+    console.error("QR generation error:",e);
+    el.innerHTML=`<span style="font-size:10px;color:var(--red)">QR 생성 불가</span>`;
+  }
+}
+
+function renderPrintBarcodes(){
+  const checked=getCheckedPrintItems();
+  const items=checked.length>0?state.items.filter(i=>checked.includes(i.id)):state.items;
+  items.forEach(item=>{
+    const code=item.sku||item.id;
+    generateQRCode(`pbc-${item.id}`,code);
+  });
+}
+
+function getCheckedPrintItems(){
+  const checks=document.querySelectorAll(".print-check:checked");
+  return Array.from(checks).map(c=>c.value);
+}
+
+let html5QrCode=null;
+
+async function startScanner(){
+  scanResult=null;
+  const container=document.getElementById("scanner-reader");
+  if(!container)return;
+  try{
+    html5QrCode=new Html5Qrcode("scanner-reader");
+    await html5QrCode.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:280,height:280},aspectRatio:1,formatsToSupport:[
+        Html5QrcodeSupportedFormats.QR_CODE,
+      ]},
+      (decodedText)=>{handleScanResult(decodedText)},
+      ()=>{}
+    );
+  }catch(err){
+    const hint=document.getElementById("scanner-hint");
+    if(hint)hint.innerHTML=`<div style="background:var(--red-dim);color:var(--red);border-radius:8px;padding:14px;font-size:12px;margin-top:12px;text-align:center">
+      📷 카메라 접근 불가<br><span style="font-size:11px;opacity:.7;margin-top:4px;display:block">${err||"카메라 권한을 허용해주세요"}</span>
+      <div style="margin-top:10px;font-size:11px;color:var(--text-dim);line-height:1.6;text-align:left;background:var(--surface);border-radius:6px;padding:10px">
+        💡 <strong>해결 방법:</strong><br>
+        • HTTPS 환경이 아니면 카메라가 차단됩니다<br>
+        • <strong>QR 생성</strong> 탭에서 QR코드를 확인하고 핸드폰 기본 카메라로 스캔하세요<br>
+        • 또는 아래 입력란에 품목코드를 직접 입력하세요
+      </div>
+    </div>`;
+  }
+}
+
+function stopScanner(){
+  if(html5QrCode){
+    try{html5QrCode.stop().catch(()=>{})}catch(e){}
+    try{html5QrCode.clear()}catch(e){}
+    html5QrCode=null;
+  }
+  if(scannerInterval){clearInterval(scannerInterval);scannerInterval=null}
+  if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null}
+}
+
+function handleScanResult(code){
+  if(!code)return;
+  stopScanner();
+  // Find matching item
+  const item=state.items.find(i=>(i.sku||"")===code||i.id===code);
+  scanResult={code,item};
+  render();
+  if(barcodeTab==="scan")setTimeout(()=>{
+    // Re-render scan page without restarting scanner
+    const el=document.getElementById("main-content");
+    if(el&&state.page==="barcode")renderBarcodePage(el);
+  },50);
+}
+
+function manualBarcodeInput(){
+  const input=document.getElementById("manual-barcode-input");
+  if(!input)return;
+  const code=input.value.trim();
+  if(!code){showToast("바코드를 입력해주세요","error");return}
+  handleScanResult(code);
+}
+
+function scanAgain(){
+  scanResult=null;render();
+  if(barcodeTab==="scan")setTimeout(()=>startScanner(),300);
+}
+
+function scanQuickAction(itemId,action){
+  if(action==="record"){
+    navigate("items");
+    setTimeout(()=>openAddRecord(itemId),100);
+  }else if(action==="detail"){
+    navigate("items");
+    setTimeout(()=>openEditItem(itemId),100);
+  }
+}
+
+// ── Print ──
+function printBarcodeLabels(){
+  const checked=getCheckedPrintItems();
+  const items=checked.length>0?state.items.filter(i=>checked.includes(i.id)):state.items;
+  if(items.length===0){showToast("인쇄할 품목이 없습니다","error");return}
+  
+  // Pre-generate QR codes as data URLs
+  const qrImages=items.map(i=>{
+    const tmp=document.createElement("div");
+    tmp.style.position="absolute";tmp.style.left="-9999px";
+    document.body.appendChild(tmp);
+    try{
+      new QRCode(tmp,{text:i.sku||i.id,width:100,height:100,colorDark:"#000",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.M});
+      const canvas=tmp.querySelector("canvas");
+      const dataUrl=canvas?canvas.toDataURL("image/png"):"";
+      document.body.removeChild(tmp);
+      return dataUrl;
+    }catch(e){
+      document.body.removeChild(tmp);
+      return "";
+    }
+  });
+  
+  const printWin=window.open("","_blank","width=800,height=600");
+  printWin.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>QR 라벨 인쇄</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Noto Sans KR',sans-serif;padding:10px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+    .label{border:1px dashed #ccc;padding:10px 6px;text-align:center;page-break-inside:avoid}
+    .label .name{font-size:9px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .label .loc{font-size:7px;color:#888;margin-bottom:2px}
+    .label .sku{font-size:8px;color:#666;font-family:monospace;margin-top:2px}
+    .label img{width:100px;height:100px}
+    @media print{body{padding:0}.label{border:1px dashed #999}}
+  </style></head><body>
+  <div class="grid">${items.map((i,idx)=>`
+    <div class="label">
+      <div class="name">${esc(i.name)}</div>
+      <div class="loc">${esc(i.location||"")}</div>
+      ${qrImages[idx]?`<img src="${qrImages[idx]}">`:""} 
+      <div class="sku">${esc(i.sku||i.id)}</div>
+    </div>`).join("")}
+  </div>
+  <script>setTimeout(function(){window.print()},300)<\/script>
+  </body></html>`);
+  printWin.document.close();
+}
+
+function toggleAllPrintChecks(checked){
+  document.querySelectorAll(".print-check").forEach(c=>c.checked=checked);
+}
+
+// ── Barcode Page Render ──
+function renderBarcodePage(el){
+  const tabs=[
+    {key:"generate",label:"QR 생성",icon:"🏷"},
+    {key:"scan",label:"QR 스캔",icon:"📷"},
+    {key:"print",label:"QR 라벨 인쇄",icon:"🖨"},
+  ];
+  
+  let content="";
+  
+  if(barcodeTab==="generate"){
+    content=`
+      <div class="filters">
+        ${[{key:"all",label:"전체"},...CATEGORIES.map(c=>({key:c.key,label:c.label}))].map(f=>`<button class="filter-btn ${state.filter===f.key?"active":""}" onclick="setFilter('${f.key}')">${f.label}</button>`).join("")}
+        <input class="search-input" placeholder="품목/코드 검색..." value="${esc(state.search)}" oninput="setSearch(this.value)">
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px">📱 QR코드를 핸드폰 카메라로 스캔하면 품목을 바로 조회할 수 있습니다</div>
+      <div class="barcode-grid">
+        ${(()=>{
+          let items=state.items;
+          if(state.filter!=="all")items=items.filter(i=>i.category===state.filter);
+          if(state.search)items=items.filter(i=>(i.name+i.sku+i.supplier).toLowerCase().includes(state.search.toLowerCase()));
+          if(items.length===0)return`<div class="empty" style="grid-column:1/-1">품목 없음</div>`;
+          return items.map(i=>{const st=statusOf(i);return`
+            <div class="barcode-card">
+              <div class="bc-name">${esc(i.name)}</div>
+              <div class="bc-sku">${esc(i.sku||i.id)}</div>
+              <div id="bc-${i.id}"></div>
+              <div class="bc-stock">재고: <span style="font-weight:600;color:${i.stock===0?"var(--red)":i.stock<=i.minStock?"var(--amber)":"var(--text)"}">${i.stock}</span> ${i.unit} <span class="tag ${st.cls}" style="margin-left:4px">${st.text}</span></div>
+              <div class="bc-actions">
+                <button class="btn-sm btn-outline" onclick="openAddRecord('${i.id}');navigate('items')" title="입출고">📝 입출고</button>
+                <button class="btn-sm btn-outline" onclick="copySKU('${esc(i.sku||i.id)}')" title="코드 복사">📋</button>
+              </div>
+            </div>`}).join("");
+        })()}
+      </div>`;
+  }else if(barcodeTab==="scan"){
+    content=`
+      <div style="max-width:540px;margin:0 auto">
+        ${scanResult?`
+          <div class="scanner-result">
+            <div style="font-size:11px;color:var(--green);font-weight:600;margin-bottom:6px">✅ 스캔 완료</div>
+            <div class="sr-name">${scanResult.item?esc(scanResult.item.name):"알 수 없는 품목"}</div>
+            <div class="sr-detail">코드: <span style="font-family:var(--mono)">${esc(scanResult.code)}</span></div>
+            ${scanResult.item?`
+              <div style="margin-top:10px;font-size:13px">
+                현재고: <strong style="color:${scanResult.item.stock<=scanResult.item.minStock?"var(--red)":"var(--text)"}">${scanResult.item.stock} ${scanResult.item.unit}</strong>
+                · 보관: ${esc(scanResult.item.location||"—")}
+              </div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+                <button class="btn-primary btn-sm" onclick="scanQuickAction('${scanResult.item.id}','record')">📝 입출고</button>
+                <button class="btn-outline btn-sm" onclick="scanQuickAction('${scanResult.item.id}','detail')">✏️ 상세/수정</button>
+                <button class="btn-outline btn-sm" onclick="scanAgain()">🔄 다시 스캔</button>
+              </div>
+            `:`
+              <div style="margin-top:10px;font-size:12px;color:var(--red)">등록되지 않은 QR코드입니다</div>
+              <button class="btn-outline btn-sm" style="margin-top:10px" onclick="scanAgain()">🔄 다시 스캔</button>
+            `}
+          </div>
+        `:`
+          <div id="scanner-reader" style="width:100%;border-radius:12px;overflow:hidden"></div>
+          <div id="scanner-hint"></div>
+        `}
+        <div class="card" style="margin-top:12px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">직접 입력</div>
+          <div style="display:flex;gap:8px">
+            <input class="form-input" id="manual-barcode-input" placeholder="품목코드 입력 (예: RGT-001)" onkeydown="if(event.key==='Enter')manualBarcodeInput()" style="flex:1">
+            <button class="btn-primary" onclick="manualBarcodeInput()">검색</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.7">
+            💡 <strong>사용법</strong><br>
+            • 카메라로 QR코드를 비추면 자동 인식됩니다 (HTTPS 환경 필요)<br>
+            • <strong>QR 생성</strong> 탭에서 각 품목의 QR코드를 확인할 수 있습니다<br>
+            • 인식이 안 될 경우 품목코드를 직접 입력해주세요
+          </div>
+        </div>
+      </div>`;
+  }else if(barcodeTab==="print"){
+    content=`
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:14px;font-weight:600">라벨 인쇄 미리보기</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">체크한 품목만 인쇄하거나, 전체를 인쇄할 수 있습니다</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-outline btn-sm" onclick="toggleAllPrintChecks(true)">전체 선택</button>
+            <button class="btn-outline btn-sm" onclick="toggleAllPrintChecks(false)">전체 해제</button>
+            <button class="btn-primary" onclick="printBarcodeLabels()">🖨 인쇄하기</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="min-width:auto">
+            <thead><tr><th style="width:36px"><input type="checkbox" checked onchange="toggleAllPrintChecks(this.checked)"></th><th>품목코드</th><th>품목명</th><th>카테고리</th><th>보관위치</th></tr></thead>
+            <tbody>
+              ${state.items.map(i=>{const cat=CAT_MAP[i.category];return`
+                <tr>
+                  <td><input type="checkbox" class="print-check" value="${i.id}" checked></td>
+                  <td class="mono fs12 muted">${esc(i.sku||i.id)}</td>
+                  <td class="fw500 fs13">${esc(i.name)}</td>
+                  <td class="fs13 dim">${cat?.icon||""} ${cat?.label||""}</td>
+                  <td class="fs13 dim">${esc(i.location||"—")}</td>
+                </tr>`}).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px">미리보기</div>
+        <div class="print-label-grid">
+          ${state.items.map(i=>`
+            <div class="print-label">
+              <div class="pl-name">${esc(i.name)}</div>
+              <div class="pl-sku">${esc(i.location||"")}</div>
+              <div id="pbc-${i.id}"></div>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+  
+  el.innerHTML=`<div class="main-inner" style="padding:28px 32px">
+    <div class="page-header">
+      <h1>📱 QR코드 시스템</h1>
+    </div>
+    <div class="analytics-tabs" style="margin-bottom:20px">
+      ${tabs.map(t=>`<button class="analytics-tab ${barcodeTab===t.key?"active":""}" onclick="setBarcodeTab('${t.key}')">${t.icon} ${t.label}</button>`).join("")}
+    </div>
+    ${content}
+  </div>`;
+  
+  // Render barcodes after DOM is ready
+  if(barcodeTab==="generate")setTimeout(()=>renderAllBarcodes(),150);
+  if(barcodeTab==="print")setTimeout(()=>renderPrintBarcodes(),150);
+}
+
+function copySKU(sku){
+  navigator.clipboard.writeText(sku).then(()=>showToast("코드가 복사되었습니다")).catch(()=>showToast("복사 실패","error"));
+}
+
+// ═══════════════════════════════════════════
+//  MODALS (DOM)
+// ═══════════════════════════════════════════
+function buildModals(){
+  const m=document.createElement("div");
+  m.innerHTML=`
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px">
+      <div style="background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:28px;width:100%;max-width:360px">
+        <div style="font-size:20px;font-weight:800;margin-bottom:6px">🔐 운영자 로그인</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px">운영자 기능을 사용하려면 비밀번호를 입력하세요</div>
+        <div class="form-group"><label class="form-label">비밀번호</label><input class="form-input" type="password" id="adminPwInput" onkeydown="if(event.key==='Enter')doAdminLogin()" placeholder="비밀번호 입력"></div>
+        <div class="form-actions">
+          <button class="btn-outline" onclick="hideAdminLogin()">취소</button>
+          <button class="btn-primary" onclick="doAdminLogin()">로그인</button>
+        </div>
+      </div>
+    </div>
+    <!-- Change Password Modal -->
+    <div id="changePwModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px">
+      <div style="background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:28px;width:100%;max-width:400px">
+        <div style="font-size:17px;font-weight:700;margin-bottom:20px">🔑 비밀번호 변경</div>
+        <div class="form-group"><label class="form-label">현재 비밀번호</label><input class="form-input" type="password" id="cpw-old" placeholder="현재 비밀번호"></div>
+        <div class="form-group"><label class="form-label">새 비밀번호</label><input class="form-input" type="password" id="cpw-new" placeholder="6자 이상"></div>
+        <div class="form-group"><label class="form-label">새 비밀번호 확인</label><input class="form-input" type="password" id="cpw-confirm" placeholder="동일하게 입력"></div>
+        <div class="form-actions">
+          <button class="btn-outline" onclick="hideChangePwModal()">취소</button>
+          <button class="btn-primary" onclick="doChangePw()">변경하기</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(m);
+  // Fix display:none/flex conflict
+  document.getElementById("adminLoginModal").style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:9999;padding:16px;";
+  document.getElementById("changePwModal").style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:9999;padding:16px;";
+}
+
+function showAdminLogin(){document.getElementById("adminLoginModal").style.display="flex";setTimeout(()=>document.getElementById("adminPwInput")?.focus(),100)}
+function hideAdminLogin(){document.getElementById("adminLoginModal").style.display="none"}
+function showChangePwModal(){document.getElementById("changePwModal").style.display="flex"}
+function hideChangePwModal(){document.getElementById("changePwModal").style.display="none"}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildModals();
+initAdminPassword();
+if(!loadLocal())loadSampleData();
+saveLocal();
+render();
+const savedFbCfg=getSavedFirebaseConfig();
+if(savedFbCfg&&savedFbCfg.apiKey){setTimeout(()=>connectFirebase(savedFbCfg),300)}
+// Remove loading screen
+setTimeout(()=>{const ls=document.getElementById('loading-screen');if(ls){ls.style.opacity='0';setTimeout(()=>ls.remove(),400)}},300);
+
+// USB Barcode Scanner detection (rapid keystroke input)
+let scanBuffer="";let scanTimer=null;
+document.addEventListener("keydown",function(e){
+  if(state.page!=="barcode"||barcodeTab!=="scan")return;
+  const active=document.activeElement;
+  if(active&&(active.tagName==="INPUT"||active.tagName==="TEXTAREA"||active.tagName==="SELECT"))return;
+  if(e.key==="Enter"&&scanBuffer.length>=3){
+    handleScanResult(scanBuffer);
+    scanBuffer="";clearTimeout(scanTimer);return;
+  }
+  if(e.key.length===1){
+    scanBuffer+=e.key;
+    clearTimeout(scanTimer);
+    scanTimer=setTimeout(()=>{scanBuffer=""},100);
+  }
+});
+// Cleanup scanner on page unload
+window.addEventListener("beforeunload",()=>stopScanner());
+</script>
+</body>
+</html>
